@@ -192,7 +192,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 
 /* Vie communautaire */
 .community-feed{margin:18px 0 24px;padding:14px 16px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-family:system-ui,sans-serif}
-.community-feed h2{margin-top:0}.fi{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font: .88rem system-ui,sans-serif}.fi:last-child{border-bottom:0}.fi>div{flex:1;min-width:0}.fi .av{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;font-style:normal;font-weight:700}.profile-link{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}.feed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.feed-actions button,.comment-list button{font-size:.76rem;padding:4px 8px}.comment-list{margin-top:8px;padding:8px 10px;background:var(--paper);border-radius:4px}.comment{font-size:.8rem;margin:5px 0;overflow-wrap:anywhere}.comment-form{display:flex;gap:6px;margin-top:8px}.comment-form input{flex:1;min-width:0}.community-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.community-title button{font-size:.8rem}
+.community-feed h2{margin-top:0}.fi{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font: .88rem system-ui,sans-serif}.fi:last-child{border-bottom:0}.fi>div{flex:1;min-width:0}.fi .av{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;font-style:normal;font-weight:700}.profile-link{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}.feed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.feed-actions button,.comment-list button{font-size:.76rem;padding:4px 8px}.comment-list{margin-top:8px;padding:8px 10px;background:var(--paper);border-radius:4px}.comment{font-size:.8rem;margin:5px 0;overflow-wrap:anywhere}.comment-form{display:flex;gap:6px;margin-top:8px}.feed-reactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.reaction{border:1px solid var(--border);background:transparent;border-radius:20px;padding:4px 9px;font-size:.82rem;cursor:pointer}.reaction.active{background:var(--paper);border-color:var(--accent)}.comment-delete{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px}.comment-form input{flex:1;min-width:0}.community-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.community-title button{font-size:.8rem}
 .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.profile-stat{padding:9px;background:var(--paper);text-align:center}.profile-stat b{display:block;font-size:1.15rem}.profile-stat span{font-size:.72rem;color:var(--muted)}.profile-books{display:grid;gap:7px}.profile-book{display:flex;gap:9px;align-items:center;padding:7px;border-bottom:1px solid var(--border)}.profile-book img{width:38px;height:56px;object-fit:cover}.profile-book div{flex:1;min-width:0}.profile-book small{display:block;color:var(--muted)}.recommend-card{padding:10px;margin:8px 0;background:var(--paper);border-left:3px solid var(--accent);font-size:.85rem}
 @media(max-width:560px){.community-feed{padding:11px}.fi{gap:7px}.comment-form{flex-direction:column}.profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
@@ -213,11 +213,6 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
  <div class="share-action"><label><input type="checkbox" id="home-share"> Activer le partage</label><span class="share-status" id="share-status" aria-live="polite"></span></div>
  <button type="button" class="share-mini" id="share-expand" aria-label="Afficher les réglages du partage"><i class="share-dot"></i> Partage activé · Modifier</button>
 </section>
-<section class="community-feed" id="home-community">
- <div class="community-title"><h2>📰 La vie du groupe</h2><button type="button" id="home-feed-more">Voir le fil complet →</button></div>
- <div id="home-feed-content"><p class="hint">Les dernières lectures des membres qui partagent leurs données apparaîtront ici.</p></div>
- <div id="home-recommendations"></div>
-</section>
 <nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-challenge" role="tab" aria-selected="false">🌍 Défi collectif</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-top" role="tab" aria-selected="false">🏆 Top 5</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
 <section id="v-list">
 <h2>Ma carte personnelle</h2>
@@ -230,6 +225,11 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <button id="add">+ Pays</button>
 </div>
 <div id="list"></div>
+<section class="community-feed" id="home-community">
+ <div class="community-title"><h2>📰 La vie du groupe</h2><button type="button" id="home-feed-more">Voir le fil complet →</button></div>
+ <div id="home-feed-content"><p class="hint">Les dernières lectures des membres qui partagent leurs données apparaîtront ici.</p></div>
+ <div id="home-recommendations"></div>
+</section>
 </section>
 <section id="v-dash" hidden></section>
 <section id="v-pass" hidden></section>
@@ -649,11 +649,15 @@ let FEED=null,FERR='',FLOAD=false,FPEOPLE=[],FROWS=[];
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;if(m<1)return'à l’instant';if(m<60)return`il y a ${Math.round(m)} min`;if(m<1440)return`il y a ${Math.round(m/60)} h`;if(m<10080)return`il y a ${Math.round(m/1440)} j`;return fdate(ts.slice(0,10));};
 const postId=e=>slug([e.who,e.n,e.b.u||e.ts,e.b.t||''].join('|'));
 const socialOf=row=>row&&row.data&&row.data.social||{};
+const sameUser=a=>String(a||'').trim().toLowerCase()===String(USER||'').trim().toLowerCase();
 const allComments=id=>(FROWS||[]).flatMap(row=>(socialOf(row).comments||[]).filter(c=>c.target===id).map(c=>({...c,owner:row.name}))).sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||''));
-const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0,id=postId(e),comments=allComments(id);
+const allReactions=id=>(FROWS||[]).flatMap(row=>(socialOf(row).reactions||[]).filter(r=>r.target===id).map(r=>({...r,owner:row.name})));
+const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0,id=postId(e),comments=allComments(id),reactions=allReactions(id);
+ const emojis=['❤️','👏','😂','😍','💡'];
  return `<article class="fi" data-post="${esc(id)}"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b><button class="profile-link" data-profile="${esc(e.who)}">${e.who===USER?'Vous':esc(nice(e.who))}</button></b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${r}/10</u>`:''}${e.ts?' · '+ago(e.ts):''}</span>
  ${e.b.n?`<p class="hint" style="margin:5px 0">« ${esc(e.b.n)} »</p>`:''}${cvOK(e.b)?`<img class="cvt" style="margin-top:7px" src="${esc(e.b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}
- <div class="comment-list">${comments.length?comments.map(cm=>`<div class="comment"><b>${esc(cm.by===USER?'Vous':nice(cm.by||cm.owner))}</b> : ${esc(cm.text)}</div>`).join(''):'<span class="hint">Aucun commentaire pour le moment.</span>'}
+ <div class="comment-list">${comments.length?comments.map(cm=>`<div class="comment"><b>${esc(sameUser(cm.by)?'Vous':nice(cm.by||cm.owner))}</b> : ${esc(cm.text)}${sameUser(cm.by)?` <button type="button" class="comment-delete" data-delete-comment="${esc(id)}" data-comment-time="${esc(cm.createdAt||'')}" title="Supprimer mon commentaire">✕</button>`:''}</div>`).join(''):'<span class="hint">Aucun commentaire pour le moment.</span>'}
+ <div class="feed-reactions">${emojis.map(em=>{const count=reactions.filter(x=>x.emoji===em).length,active=reactions.some(x=>x.emoji===em&&sameUser(x.by));return `<button type="button" class="reaction ${active?'active':''}" data-react="${esc(id)}" data-emoji="${em}" aria-label="Réagir ${em}">${em} <span>${count||''}</span></button>`;}).join('')}</div>
  ${ON&&S.pub?`<form class="comment-form" data-comment-form="${esc(id)}"><input maxlength="500" required placeholder="Écrire un commentaire…"><button type="submit">Envoyer</button></form>`:''}</div></div></article>`;};
 function renderHomeCommunity(){
  const el=$('home-feed-content'),rec=$('home-recommendations');if(!el)return;
@@ -695,6 +699,12 @@ $('home-feed-more').onclick=()=>{setView('feed');window.scrollTo(0,0);};
 $('t-feed').onclick=()=>setView('feed');$('t-challenge').onclick=()=>setView('challenge');
 $('v-feed').onclick=e=>{if(e.target.id==='fr'){loadFeed();return;}const p=e.target.closest('[data-profile]'),r=e.target.closest('[data-recommend-to]');if(p){openProfile(p.dataset.profile);return;}if(r){openRecommendation(r.dataset.recommendTo);return;}if(e.target.id==='profile-close'||e.target.id==='recommend-cancel')close();};
 $('home-community').onclick=e=>{const p=e.target.closest('[data-profile]'),r=e.target.closest('[data-recommend-to]');if(p)openProfile(p.dataset.profile);else if(r)openRecommendation(r.dataset.recommendTo);};
+document.addEventListener('click',e=>{
+ const del=e.target.closest('[data-delete-comment]');
+ if(del){const id=del.dataset.deleteComment,ts=del.dataset.commentTime;S.social=S.social||{};S.social.comments=(S.social.comments||[]).filter(c=>!(c.target===id&&sameUser(c.by)&&(c.createdAt||'')===ts));save();setTimeout(()=>{if(!FLOAD)loadFeed();},850);return;}
+ const react=e.target.closest('[data-react]');
+ if(react){if(!ON||!S.pub){alert('Active le partage pour réagir.');return;}const id=react.dataset.react,emoji=react.dataset.emoji;S.social=S.social||{};S.social.reactions=S.social.reactions||[];const at=S.social.reactions.findIndex(r=>r.target===id&&r.emoji===emoji&&sameUser(r.by));if(at>=0)S.social.reactions.splice(at,1);else S.social.reactions.push({target:id,emoji,by:USER,createdAt:new Date().toISOString()});save();setTimeout(()=>{if(!FLOAD)loadFeed();},850);}
+});
 document.addEventListener('submit',e=>{
  if(e.target.matches('[data-comment-form]')){e.preventDefault();if(!ON||!S.pub){alert('Active le partage pour commenter.');return;}const input=e.target.querySelector('input'),value=input.value.trim();if(!value)return;S.social=S.social||{};S.social.comments=S.social.comments||[];S.social.comments.push({target:e.target.dataset.commentForm,by:USER,text:value,createdAt:new Date().toISOString()});save();close();setTimeout(()=>{if(!FLOAD)loadFeed();},850);}
  if(e.target.id==='recommend-form'){e.preventDefault();if(!ON||!S.pub){alert('Active le partage pour recommander un livre.');return;}const f=e.target,to=f.dataset.to;const form=new FormData(f);let title=form.get('title').trim(),author=form.get('author').trim(),country=form.get('country').trim();const selected=form.get('book');if(selected){const [t,a,n]=selected.split('|');title=t;author=a;country=n;}if(!title)return;S.social=S.social||{};S.social.recommendations=S.social.recommendations||[];S.social.recommendations.push({to,title,author,country,message:form.get('message').trim(),createdAt:new Date().toISOString()});save();close();alert('Recommandation envoyée !');setTimeout(()=>{if(!FLOAD)loadFeed();},850);}
