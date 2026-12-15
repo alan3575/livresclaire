@@ -56,7 +56,7 @@ button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .tools input[type=search]{flex:1;min-width:150px}
 h2{font-size:1.15rem;margin:26px 0 10px;border-bottom:1px solid var(--border);padding-bottom:4px}
 h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;font-size:.8rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .card{text-align:left;padding:10px;border-top:3px solid var(--todo);min-height:62px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(55,45,30,.035)}
 .card b{font-weight:600;font-size:.92rem}
 .card span{font-size:.78rem;color:var(--muted);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -79,6 +79,20 @@ h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;fon
 #map path.done{fill:var(--ok)}
 #map path.x{fill:var(--border);cursor:default}
 #map path:hover{opacity:.7}
+.challenge-intro{background:var(--card);border:1px solid var(--border);padding:14px 16px;margin:12px 0;font-family:system-ui,sans-serif;font-size:.9rem}
+.challenge-map{background:var(--card);border:1px solid var(--border);padding:10px;margin:12px 0}
+.challenge-map svg{width:100%;height:auto;display:block}
+.challenge-map path{stroke:var(--bg);stroke-width:.6;fill:var(--todo)}
+.challenge-map path.filled{fill:var(--ok)}
+.challenge-map path:hover{opacity:.75}
+.challenge-map-legend{font: .8rem system-ui,sans-serif;color:var(--muted);margin:6px 0}
+.rank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rank-card{background:var(--card);border:1px solid var(--border);padding:12px;font-family:system-ui,sans-serif}
+.rank-card h3{font:600 1.05rem Georgia,serif;margin:0 0 8px}
+.rank-line{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.rank-line:last-child{border-bottom:0}.rank-line b:last-child{font-variant-numeric:tabular-nums}
+.points-rules{font: .85rem system-ui,sans-serif;color:var(--muted);padding-left:20px}
+.points-rules li{margin:4px 0}
 .legend{display:flex;gap:14px;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);margin:6px 0 16px;flex-wrap:wrap}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend i.todo{background:var(--todo)}
@@ -121,9 +135,9 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 .bdg.on{color:var(--text)}.bdg.on i{border-color:#b88a2a;background:#f3e8c4;color:#7a5a12;filter:none;opacity:1}
 .chk{display:flex;align-items:center;gap:6px;font-size:.9rem}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px 4px;padding:14px 8px 8px;background:color-mix(in srgb,var(--card) 75%,#efe6c8);border:1px solid var(--border);border-radius:4px}
-.pstamp{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:6px 2px;min-height:122px;font-family:system-ui,sans-serif}
+.pstamp{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:6px 2px;min-height:142px;font-family:system-ui,sans-serif}
 .pstamp:hover{background:rgba(255,255,255,.45)}
-.pstamp span{font-size:.72rem;line-height:1.2;max-width:100px;text-align:center;color:var(--muted)}.pstamp.on span{color:var(--text)}
+.pstamp span{font-size:.72rem;line-height:1.2;max-width:112px;text-align:center;color:var(--muted)}.pstamp.on span{color:var(--text)}
 .pstamp svg{width:92px;height:92px;mix-blend-mode:multiply;opacity:.92;transform:rotate(var(--r));transition:transform .2s}
 .pstamp:hover svg{transform:rotate(var(--r)) scale(1.07)}
 .pstamp svg.new{animation:thud .55s ease-out}
@@ -132,7 +146,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 .pstamp.wip i{border-color:var(--wip);opacity:.75;font-size:1.6rem}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.25s;background:#302d27;color:#fff;border-radius:6px;padding:10px 14px;font-family:system-ui,sans-serif;font-size:.9rem;z-index:25;max-width:92vw}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{margin-left:8px;padding:3px 8px}
-@media(max-width:560px){.two{grid-template-columns:1fr}.crow{grid-template-columns:84px 1fr 88px}}
+@media(max-width:560px){.two{grid-template-columns:1fr}.crow{grid-template-columns:84px 1fr 88px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.card.cv{padding-right:78px}.card img{width:58px;height:86px}.cvt{width:48px;height:72px}}
 @media(prefers-reduced-motion:reduce){.pstamp svg.new{animation:none}}
 .fi{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-family:system-ui,sans-serif;font-size:.9rem}
 .av{width:32px;height:32px;border-radius:50%;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;flex:none}
@@ -144,13 +158,24 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 .xb{border:1px solid var(--border);border-radius:4px;padding:4px 10px 10px;margin-top:12px}
 .xr{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.xr button{padding:2px 8px;font-size:.8rem}
 #e_ax{margin-top:12px}
-.card{position:relative}.card.cv{padding-right:54px}
-.card img{position:absolute;right:8px;top:8px;width:34px;height:50px;object-fit:cover;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.card{position:relative;min-height:118px}.card.cv{padding-right:88px}
+.card img{position:absolute;right:9px;top:9px;width:68px;height:100px;object-fit:contain;object-position:center;background:#eee9dd;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.22)}
 .trow{display:flex;gap:10px;align-items:center}
-.cvt{width:34px;height:50px;object-fit:cover;border-radius:2px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cvt{width:54px;height:80px;object-fit:contain;object-position:center;background:#eee9dd;border-radius:3px;flex:none;box-shadow:0 2px 5px rgba(0,0,0,.2)}
 .pstamp{position:relative}
-.cvs{position:absolute;top:52px;left:calc(50% + 12px);width:34px;height:50px;object-fit:cover;border-radius:2px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transform:rotate(7deg)}
+.cvs{position:absolute;top:48px;left:calc(50% + 18px);width:46px;height:68px;object-fit:contain;background:#eee9dd;border-radius:2px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transform:rotate(7deg)}
 .topc li{display:flex;gap:8px;align-items:center}
+/* Rubriques repliables de la liste des pays */
+.country-group{margin:12px 0;border:1px solid var(--border);border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}
+.country-group>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 15px;cursor:pointer;font-family:system-ui,sans-serif;font-weight:650;user-select:none}
+.country-group>summary::-webkit-details-marker{display:none}
+.country-group>summary:before{content:'＋';display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--border);border-radius:50%;font-size:.85rem;line-height:1;flex:none}
+.country-group[open]>summary:before{content:'−'}
+.country-group>summary .group-count{margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:400;white-space:nowrap}
+.country-group>summary .group-progress{height:5px;width:64px;border-radius:8px;background:var(--border);overflow:hidden;flex:none}
+.country-group>summary .group-progress i{display:block;height:100%;background:var(--ok)}
+.country-group>.grid{padding:0 12px 12px}
+@media(max-width:560px){.country-group>summary{padding:12px}.country-group>summary .group-progress{width:42px}}
 </style>
 </head>
 <body>
@@ -160,8 +185,9 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <div class="bar"><i id="pb"></i></div>
 <div class="stats" id="st"></div>
 <div class="who"><span id="wn"></span><button id="sy"></button><button id="cvst" title="Relancer la recherche des couvertures"></button><button id="lo">Changer de personne</button></div>
-<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-top" role="tab" aria-selected="false">🏆 Top 5</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
+<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-challenge" role="tab" aria-selected="false">🌍 Défi collectif</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-top" role="tab" aria-selected="false">🏆 Top 5</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
 <section id="v-list">
+<h2>Ma carte personnelle</h2>
 <div id="map"></div>
 <div class="legend"><span><i class="todo"></i>À lire</span><span><i class="wip"></i>En cours</span><span><i class="done"></i>Lu</span></div>
 <div class="tools">
@@ -176,6 +202,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <section id="v-pass" hidden></section>
 <section id="v-top" hidden></section>
 <section id="v-feed" hidden></section>
+<section id="v-challenge" hidden></section>
 </main>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs></svg>
@@ -429,10 +456,11 @@ function render(){
   const items=l.filter(n=>(!q||norm(n).includes(q))&&(fs==='all'||st(n)===fs));
   if(!items.length)return;
   const d=l.filter(n=>st(n)==='done').length;
-  h+=`<h2>${c} <small>${d}/${l.length}</small></h2><div class="grid">`+items.map(n=>{
+  const openAttr=q?' open':'';
+  h+=`<details class="country-group"${openAttr}><summary><span>${esc(c)}</span><span class="group-progress"><i style="width:${l.length?d/l.length*100:0}%"></i></span><span class="group-count">${d}/${l.length} lus · ${items.length} affichés</span></summary><div class="grid">`+items.map(n=>{
    const b=S.books[n]||{};
    return `<button class="card ${st(n)}${cvOK(b)?' cv':''}" data-n="${esc(n)}"><b>${esc(n)}</b><span>${b.t?esc(b.t):(INFO[n]&&INFO[n].t?'💡 '+esc(INFO[n].t):LBL[st(n)])}</span>${cvOK(b)?`<img src="${esc(b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}</button>`;
-  }).join('')+'</div>';
+  }).join('')+'</div></details>';
  });
  $('list').innerHTML=h||'<p class="empty">Aucun pays ne correspond.</p>';
  paintMap();extra();coverSweep();cvStatus();
@@ -491,8 +519,8 @@ const ICO={'Afrique':'🌍','Amériques':'🌎','Asie':'🌏','Europe':'🏰','O
 const LV=[[0,'Passeport vierge'],[1,'Première escale'],[5,'Lecteur·rice voyageur·se'],[10,'Globe-trotter'],[25,'Explorateur·rice'],[50,'Grand·e voyageur·se'],[100,'Ambassadeur·rice des lettres']];
 const entries=()=>groups().flatMap(([c,l])=>l.map(n=>({n,c,b:S.books[n]||{},s:st(n)})));
 const rt=e=>+e.b.r>0?+e.b.r:0;
-function setView(v){VIEW=v;['list','dash','pass','top','feed'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
-function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();else if(VIEW==='top'){renderTop();if(ON&&!FEED&&!FLOAD)loadFeed();}else if(VIEW==='feed'){renderFeed();if(ON&&!FEED&&!FLOAD)loadFeed();}}
+function setView(v){VIEW=v;['list','dash','pass','top','feed','challenge'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
+function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();else if(VIEW==='top'){renderTop();if(ON&&!FEED&&!FLOAD)loadFeed();}else if(VIEW==='feed'){renderFeed();if(ON&&!FEED&&!FLOAD)loadFeed();}else if(VIEW==='challenge'){renderChallenge();if(ON&&!FEED&&!FLOAD)loadFeed();}}
 function renderDash(){
  const E=entries(),tot=E.length,D=E.filter(e=>e.s==='done'),W=E.filter(e=>e.s==='wip'),BK=bk(),R=BK.filter(rt),gs=groups(),cs=Object.keys(CONT);
  const avg=R.length?R.reduce((a,e)=>a+rt(e),0)/R.length:0,fr=x=>x.toLocaleString('fr-FR');
@@ -550,7 +578,7 @@ const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;if(m<1)return'à l’instan
 const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0;
  return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${'★'.repeat(r)}</u>`:''}${e.ts?' · '+ago(e.ts):''}</span></div>${cvOK(e.b)?`<img class="cvt" style="margin-left:auto" src="${esc(e.b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}</div>`;};
 function renderFeed(){
- let h=`<h2>Fil d’actualité</h2><label class="chk"><input type="checkbox" id="fp"${S.pub?' checked':''}> Partager mon activité (pays, titre, auteur, note, date) avec les autres lecteurs</label><p class="hint">Désactivé par défaut. Vos impressions restent privées.</p>`;
+ let h=`<h2>Fil d’actualité</h2><label class="chk"><input type="checkbox" id="fp"${S.pub?' checked':''}> Partager mes lectures avec le groupe (nécessaire pour la carte collective et les classements)</label><p class="hint">Désactivé par défaut. En activant le partage, les titres, auteurs, dates et impressions associés à vos lectures terminées deviennent visibles par le groupe.</p>`;
  if(!ON)h+='<p class="empty">Le fil nécessite la synchronisation en ligne (config.js).</p>';
  else{h+='<div class="tools"><button id="fr">↻ Actualiser</button></div>'+((FEED&&!FLOAD&&!FERR)?`<p class="hint">${FPEOPLE.length?'Partagent leur activité : '+FPEOPLE.map(x=>x===USER?'vous':esc(nice(x))).join(', ')+'.':'Personne ne partage encore : chaque lecteur doit cocher la case de son côté.'}</p>`:'');
   if(FLOAD)h+='<p class="empty">Chargement…</p>';else if(FERR)h+=`<p class="empty">${esc(FERR)}</p>`;
@@ -564,9 +592,67 @@ async function loadFeed(){
   const rows=await r.json(),ev=[];FPEOPLE=rows.map(x=>x.name);FROWS=rows;rows.forEach(x=>{const bk=(x.data&&x.data.books)||{};for(const n in bk)[bk[n]].concat(bk[n].x||[]).forEach(b=>{const ts=b.u||(b.d?b.d+'T12:00:00':'');if(b.s==='done'||b.s==='wip')ev.push({who:x.name,n,b,ts});});});
   ev.sort((a,b)=>b.ts.localeCompare(a.ts));FEED=ev.slice(0,50);
  }catch(e){FERR='Impossible de charger le fil (la table doit autoriser la lecture des autres lignes).';}
- FLOAD=false;renderFeed();if(VIEW==='top')renderTop();
+ FLOAD=false;renderFeed();if(VIEW==='top')renderTop();else if(VIEW==='challenge')renderChallenge();
 }
 $('t-feed').onclick=()=>setView('feed');
+$('t-challenge').onclick=()=>setView('challenge');
+
+/* ===== Défi collectif et points ===== */
+const POINTS={book:10,review:3,newCountry:30};
+const dateKey=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:'';
+const localDate=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate());};
+const weekStart=d=>{const x=localDate(d),day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x;};
+const isoDate=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+const challengeEvents=()=>{
+ const events=[],seen=new Set();
+ (FROWS||[]).forEach(row=>{
+  const who=row.name||'Lecteur';const books=(row.data&&row.data.books)||{};
+  Object.keys(books).forEach(country=>{
+   const main=books[country]||{};
+   [main].concat(main.x||[]).forEach((b,i)=>{
+    const d=dateKey(b.d),title=(b.t||'').trim(),author=(b.a||'').trim();if(b.s!=='done'||!d||!title)return;
+    const key=who+'|'+country+'|'+norm(title)+'|'+norm(author);if(seen.has(key))return;seen.add(key);
+    events.push({who,country,date:d,time:b.u||d+'T12:00:00',title,author,review:(b.n||'').trim(),extra:i>0});
+   });
+  });
+ });
+ return events.sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)||a.who.localeCompare(b.who,'fr'));
+};
+function challengeData(){
+ const events=challengeEvents(),firstCountry={};
+ events.forEach(e=>{if(!firstCountry[e.country])firstCountry[e.country]=e;});
+ const people={};
+ const add=(who,date,pts,why)=>{if(!people[who])people[who]={week:0,total:0,history:[]};const p=people[who];p.total+=pts;const ws=isoDate(weekStart(new Date()));if(date>=ws&&date<=isoDate(new Date()))p.week+=pts;p.history.push({date,pts,why});};
+ events.forEach(e=>{
+  add(e.who,e.date,POINTS.book,'Livre terminé : '+e.title);
+  if(e.review.length>=40)add(e.who,e.date,POINTS.review,'Impressions rédigées');
+  if(firstCountry[e.country]===e)add(e.who,e.date,POINTS.newCountry,'Première découverte du pays : '+e.country);
+ });
+ const doneBy={};events.forEach(e=>{(doneBy[e.who]||(doneBy[e.who]=new Set())).add(e.country);});
+ return {events,firstCountry,people,doneBy};
+}
+function rankMarkup(people,key){
+ const rows=Object.entries(people).filter(([,p])=>p[key]>0).sort((a,b)=>b[1][key]-a[1][key]||a[0].localeCompare(b[0],'fr'));
+ return rows.length?rows.map(([who,p],i)=>`<div class="rank-line"><span>${['🥇','🥈','🥉'][i]||('#'+(i+1))}</span><b>${esc(nice(who))}</b><b>${p[key]} pts</b></div>`).join(''):'<p class="empty">Aucun point pour le moment.</p>';
+}
+function renderChallenge(){
+ const el=$('v-challenge');if(!el)return;
+ if(!ON){el.innerHTML='<h2>Défi collectif</h2><p class="empty">La synchronisation en ligne doit être activée dans config.js pour afficher la carte collective et les classements.</p>';return;}
+ if(FLOAD&&!FROWS.length){el.innerHTML='<h2>Défi collectif</h2><p class="empty">Chargement des participations…</p>';return;}
+ if(FERR&&!FROWS.length){el.innerHTML=`<h2>Défi collectif</h2><p class="empty">${esc(FERR)}</p>`;return;}
+ const D=challengeData(),all=Object.values(CONT).flat(),filled=all.filter(n=>D.firstCountry[n]).length,pct=Math.round(filled/all.length*100),people=D.people;
+ const map=`<div class="challenge-map"><svg viewBox="${MAP.viewBox}" role="img" aria-label="Carte collective des pays découverts">${MAP.locations.map(l=>{const n=ISO[l.id],done=!!(n&&D.firstCountry[n]);return `<path class="${done?'filled':''}" data-i="${l.id}" d="${l.path}"><title>${esc(n||l.name)}${done?' — découvert':' — à découvrir'}</title></path>`;}).join('')}</svg></div>`;
+ const yrPeople=Object.fromEntries(Object.entries(people).map(([k,v])=>[k,v]));
+ let h=`<h2>Défi collectif</h2><div class="challenge-intro"><b>Objectif commun :</b> découvrir progressivement tous les pays du monde, sans date limite. Chaque personne contribue à remplir la carte collective et marque des points individuellement.</div>`;
+ h+=`<div class="kpis"><div class="kpi ok"><b>${filled}/${all.length}</b><span>pays découverts par le groupe</span></div><div class="kpi"><b>${pct} %</b><span>de la carte collective remplie</span></div><div class="kpi wip"><b>${D.events.length}</b><span>livres terminés comptabilisés</span></div><div class="kpi"><b>${Object.keys(people).length}</b><span>participants actifs</span></div></div><div class="bar" style="margin:12px 0 4px"><i style="width:${pct}%"></i></div>`;
+ h+=map+'<p class="challenge-map-legend"><i style="display:inline-block;width:10px;height:10px;background:var(--ok);margin-right:5px"></i>Pays découvert · gris : pays restant à découvrir</p>';
+ h+='<h2>Classements</h2><div class="rank-grid"><div class="rank-card"><h3>🏅 Cette semaine</h3><p class="hint">Points gagnés depuis lundi.</p>'+rankMarkup(people,'week')+'</div><div class="rank-card"><h3>🏆 Depuis le début</h3><p class="hint">Total de tous les points gagnés, sans remise à zéro.</p>'+rankMarkup(people,'total')+'</div></div>'; 
+ h+='<h2>Barème des points</h2><ul class="points-rules"><li><b>+10 points</b> pour chaque livre terminé (titre et date de lecture renseignés).</li><li><b>+30 points</b> pour la première personne du groupe qui fait découvrir un nouveau pays.</li><li><b>+3 points</b> pour des impressions d’au moins 40 caractères sur un livre terminé.</li></ul>';
+ h+='<p class="hint">Les points sont calculés automatiquement à partir des livres terminés et de leur date. Un pays ne rapporte le bonus de découverte qu’une seule fois au groupe. Le classement hebdomadaire repart à zéro chaque lundi ; le classement général conserve tous les points.</p>'; 
+ h+='<h2>Dernières découvertes</h2>'+(D.events.length?D.events.slice().reverse().slice(0,12).map(e=>`<div class="fi"><i class="av">${esc(nice(e.who)[0]||'?')}</i><div><b>${esc(nice(e.who))}</b> a terminé <em>${esc(e.title)}</em>${e.author?' de '+esc(e.author):''}<span class="hint"> · ${esc(e.country)} · ${fdate(e.date)}</span></div></div>`).join(''):'<p class="empty">Aucun livre terminé partagé pour le moment.</p>');
+ el.innerHTML=h;
+}
+
 $('v-feed').onchange=e=>{if(e.target.id==='fp'){S.pub=e.target.checked;save();}};
 $('v-feed').onclick=e=>{if(e.target.id==='fr')loadFeed();};
 const MED=['🥇','🥈','🥉','4','5'],normTop=()=>Array.from({length:5},(_,k)=>(S.top||[])[k]||null);
