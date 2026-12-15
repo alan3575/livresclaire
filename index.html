@@ -225,11 +225,6 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <button id="add">+ Pays</button>
 </div>
 <div id="list"></div>
-<section class="community-feed" id="home-community">
- <div class="community-title"><h2>📰 La vie du groupe</h2><button type="button" id="home-feed-more">Voir le fil complet →</button></div>
- <div id="home-feed-content"><p class="hint">Les dernières lectures des membres qui partagent leurs données apparaîtront ici.</p></div>
- <div id="home-recommendations"></div>
-</section>
 </section>
 <section id="v-dash" hidden></section>
 <section id="v-pass" hidden></section>
@@ -695,10 +690,10 @@ function profileMarkup(who){
 }
 function openProfile(who){open(`<h3>📖 Passeport de ${esc(nice(who))}</h3>${profileMarkup(who)}`);}
 function openRecommendation(to){const mine=libBooks();open(`<h3>Recommander un livre à ${esc(nice(to))}</h3><form id="recommend-form" data-to="${esc(to)}"><label>Livre</label><select name="book"><option value="">Saisir un livre manuellement</option>${mine.map(b=>`<option value="${esc(b.t+'|'+b.a+'|'+b.n)}">${esc(b.t)} — ${esc(b.a||'?')} (${esc(b.n)})</option>`).join('')}</select><label>Titre</label><input name="title" maxlength="160"><label>Auteur·rice</label><input name="author" maxlength="120"><label>Pays</label><input name="country" maxlength="100"><label>Petit mot (facultatif)</label><textarea name="message" rows="3" maxlength="500" placeholder="Je pense que ce livre pourrait te plaire parce que…"></textarea><div class="row"><button type="button" id="recommend-cancel">Annuler</button><button class="pri" type="submit">Envoyer la recommandation</button></div></form>`);}
-$('home-feed-more').onclick=()=>{setView('feed');window.scrollTo(0,0);};
+document.addEventListener('click',e=>{if(e.target.id==='home-feed-more'){setView('feed');window.scrollTo(0,0);}});
 $('t-feed').onclick=()=>setView('feed');$('t-challenge').onclick=()=>setView('challenge');
 $('v-feed').onclick=e=>{if(e.target.id==='fr'){loadFeed();return;}const p=e.target.closest('[data-profile]'),r=e.target.closest('[data-recommend-to]');if(p){openProfile(p.dataset.profile);return;}if(r){openRecommendation(r.dataset.recommendTo);return;}if(e.target.id==='profile-close'||e.target.id==='recommend-cancel')close();};
-$('home-community').onclick=e=>{const p=e.target.closest('[data-profile]'),r=e.target.closest('[data-recommend-to]');if(p)openProfile(p.dataset.profile);else if(r)openRecommendation(r.dataset.recommendTo);};
+document.addEventListener('click',e=>{if(!e.target.closest('#home-community'))return;const p=e.target.closest('[data-profile]'),r=e.target.closest('[data-recommend-to]');if(p)openProfile(p.dataset.profile);else if(r)openRecommendation(r.dataset.recommendTo);});
 document.addEventListener('click',e=>{
  const del=e.target.closest('[data-delete-comment]');
  if(del){const id=del.dataset.deleteComment,ts=del.dataset.commentTime;S.social=S.social||{};S.social.comments=(S.social.comments||[]).filter(c=>!(c.target===id&&sameUser(c.by)&&(c.createdAt||'')===ts));save();setTimeout(()=>{if(!FLOAD)loadFeed();},850);return;}
@@ -760,9 +755,10 @@ function renderChallenge(){
  h+=map+'<p class="challenge-map-legend"><i style="display:inline-block;width:10px;height:10px;background:var(--ok);margin-right:5px"></i>Pays découvert · gris : pays restant à découvrir</p>';
  h+='<h2>Classements</h2><div class="rank-grid"><div class="rank-card"><h3>🏅 Cette semaine</h3><p class="hint">Points gagnés depuis lundi.</p>'+rankMarkup(people,'week')+'</div><div class="rank-card"><h3>🏆 Depuis le début</h3><p class="hint">Total de tous les points gagnés, sans remise à zéro.</p>'+rankMarkup(people,'total')+'</div></div>'; 
  h+='<h2>Barème des points</h2><ul class="points-rules"><li><b>+10 points</b> pour chaque livre terminé (titre et date de lecture renseignés).</li><li><b>+30 points</b> pour la première personne du groupe qui fait découvrir un nouveau pays.</li><li><b>+3 points</b> pour des impressions d’au moins 40 caractères sur un livre terminé.</li></ul>';
- h+='<p class="hint">Les points sont calculés automatiquement à partir des livres terminés et de leur date. Un pays ne rapporte le bonus de découverte qu’une seule fois au groupe. Le classement hebdomadaire repart à zéro chaque lundi ; le classement général conserve tous les points.</p>'; 
+ h+='<p class="hint">Les points sont calculés automatiquement à partir des livres terminés et de leur date. Un pays ne rapporte le bonus de découverte qu’une seule fois au groupe. Le classement hebdomadaire repart à zéro chaque lundi ; le classement général conserve tous les points.</p>';
+ h+=`<section class="community-feed" id="home-community"><div class="community-title"><h2>📰 La vie du groupe</h2><button type="button" id="home-feed-more">Voir le fil complet →</button></div><div id="home-feed-content"><p class="hint">Les dernières lectures des membres qui partagent leurs données apparaîtront ici.</p></div><div id="home-recommendations"></div></section>`; 
  h+='<h2>Dernières découvertes</h2>'+(D.events.length?D.events.slice().reverse().slice(0,12).map(e=>`<div class="fi"><i class="av">${esc(nice(e.who)[0]||'?')}</i><div><b>${esc(nice(e.who))}</b> a terminé <em>${esc(e.title)}</em>${e.author?' de '+esc(e.author):''}<span class="hint"> · ${esc(e.country)} · ${fdate(e.date)}</span></div></div>`).join(''):'<p class="empty">Aucun livre terminé partagé pour le moment.</p>');
- el.innerHTML=h;
+ el.innerHTML=h;renderHomeCommunity();
 }
 
 $('v-feed').onchange=e=>{if(e.target.id==='fp')setShare(e.target.checked);};
