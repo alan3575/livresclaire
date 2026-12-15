@@ -594,24 +594,29 @@ $('v-top').onchange=e=>{const t=e.target;if(t.id==='fp2'){S.pub=t.checked;save()
 $('v-top').onclick=e=>{const m=e.target.dataset.mv;if(m===undefined)return;const i=+m,j=i+ +e.target.dataset.d;if(j<0||j>4)return;S.top=normTop();[S.top[i],S.top[j]]=[S.top[j],S.top[i]];save();renderTop();};
 const cvOK=b=>!!b&&typeof b.c==='string'&&b.c.startsWith('http');
 const cvFor=(books,z)=>{const bb=books&&books[z.n],m=(bb?[bb].concat(bb.x||[]):[]).find(y=>y&&(y.t||'').trim()===z.t);return cvOK(m)?m.c:'';};
-let CVBUSY=false,CVWAIT=0,CVERR='';
+let CVBUSY=false,CVWAIT=0,CVERR='',CVDET='';
 function cvStatus(){const E=bk().filter(e=>rt(e)&&(e.b.t||'').trim()),n=E.filter(e=>cvOK(e.b)).length;
  $('cvst').textContent='🖼️ '+n+'/'+E.length+(window.CVBAD?' · ⚠️ images bloquées':CVERR?' · ⚠️ '+CVERR:'');}
 $('cvst').onclick=()=>{CVWAIT=0;CVERR='';window.CVBAD=0;bk().forEach(e=>{if(e.b.c==='-')delete e.b.c;});coverSweep();cvStatus();};
 async function findCover(t,a){
- let tr=false;
- try{const q=encodeURIComponent('intitle:'+t+(a?' inauthor:'+a:'')),r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&fields=items(volumeInfo/imageLinks)&q='+q);
-  if(r.ok){for(const it of (await r.json()).items||[]){const l=it.volumeInfo&&it.volumeInfo.imageLinks,u=l&&(l.thumbnail||l.smallThumbnail);if(u)return u.replace('http://','https://').replace('&edge=curl','');}}else tr=r.status===429||r.status>=500;
- }catch(e){tr=true;}
- try{const r=await fetch('https://openlibrary.org/search.json?limit=1&fields=cover_i&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):'')),j=r.ok?await r.json():null,id=j&&j.docs&&j.docs[0]&&j.docs[0].cover_i;
-  if(id)return 'https://covers.openlibrary.org/b/id/'+id+'-M.jpg';}catch(e){tr=true;}
- return tr?null:'-';
+ const why=[];let tr=false,gok=false;
+ try{const r=await fetch('https://openlibrary.org/search.json?limit=5&fields=cover_i&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):''));
+  if(r.ok){const id=((await r.json()).docs||[]).map(d=>d.cover_i).find(Boolean);if(id)return 'https://covers.openlibrary.org/b/id/'+id+'-M.jpg';}
+  else{tr=true;why.push('OpenLibrary '+r.status);}
+ }catch(e){tr=true;why.push('OpenLibrary : '+(e.message||'réseau'));}
+ try{const q=encodeURIComponent('intitle:'+t+(a?' inauthor:'+a:'')),k=CFG.gbKey?'&key='+encodeURIComponent(CFG.gbKey):'',
+  r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&fields=items(volumeInfo/imageLinks)&q='+q+k);
+  if(r.ok){gok=true;for(const it of (await r.json()).items||[]){const l=it.volumeInfo&&it.volumeInfo.imageLinks,u=l&&(l.thumbnail||l.smallThumbnail);if(u)return u.replace('http://','https://').replace('&edge=curl','');}}
+  else{tr=true;why.push('Google '+r.status);}
+ }catch(e){tr=true;why.push('Google : '+(e.message||'réseau'));}
+ CVDET=why.join(' ; ');
+ return gok||!tr?'-':null;
 }
 async function coverSweep(){
  if(CVBUSY||!USER||Date.now()<CVWAIT)return;CVBUSY=true;const u=USER;let ch=false;
  try{for(const e of bk()){const b=e.b;if(USER!==u)break;if(!rt(e)||!(b.t||'').trim()||b.c)continue;
   const c=await findCover(b.t.trim(),(b.a||'').trim());
-  if(c===null){CVWAIT=Date.now()+60000;CVERR='recherche bloquée (réseau ou limite)';cvStatus();break;}CVERR='';
+  if(c===null){CVWAIT=Date.now()+60000;CVERR='recherche bloquée ('+CVDET+')';cvStatus();break;}CVERR='';
   b.c=c;ch=true;if(cvOK(b))render();await new Promise(r=>setTimeout(r,250));}}
  finally{CVBUSY=false;}
  if(ch){save();setTimeout(coverSweep,0);}
