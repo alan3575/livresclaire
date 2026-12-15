@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tour du monde en livres</title>
-<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Un fil d’actualité montre ce que les autres lecteurs ont récemment lu (partage optionnel). Aussi appelé reading challenge, défi lecture mondial.">
+<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Plusieurs livres possibles par pays et un top 5 de ses livres préférés visible des autres lecteurs. Un fil d’actualité montre ce que les autres lecteurs ont récemment lu (partage optionnel). Aussi appelé reading challenge, défi lecture mondial.">
 <style>
 :root{
   --bg:#f7f4ec;
@@ -137,6 +137,13 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 .fi{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-family:system-ui,sans-serif;font-size:.9rem}
 .av{width:32px;height:32px;border-radius:50%;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;flex:none}
 .fi em{font-style:italic}
+.tp{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-family:system-ui,sans-serif}
+.tp i{font-style:normal;width:32px;text-align:center;font-size:1.3rem}.tp select{flex:1;min-width:0}
+.topc{background:var(--card);border:1px solid var(--border);border-radius:3px;padding:10px 14px;margin-bottom:10px;font-family:system-ui,sans-serif;font-size:.9rem}
+.topc ul{list-style:none;margin:6px 0 0;padding:0}.topc li{padding:2px 0}
+.xb{border:1px solid var(--border);border-radius:4px;padding:4px 10px 10px;margin-top:12px}
+.xr{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.xr button{padding:2px 8px;font-size:.8rem}
+#e_ax{margin-top:12px}
 </style>
 </head>
 <body>
@@ -146,7 +153,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <div class="bar"><i id="pb"></i></div>
 <div class="stats" id="st"></div>
 <div class="who"><span id="wn"></span><button id="sy"></button><button id="lo">Changer de personne</button></div>
-<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
+<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-top" role="tab" aria-selected="false">🏆 Top 5</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
 <section id="v-list">
 <div id="map"></div>
 <div class="legend"><span><i class="todo"></i>À lire</span><span><i class="wip"></i>En cours</span><span><i class="done"></i>Lu</span></div>
@@ -161,6 +168,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 </section>
 <section id="v-dash" hidden></section>
 <section id="v-pass" hidden></section>
+<section id="v-top" hidden></section>
 <section id="v-feed" hidden></section>
 </main>
 <div id="toast" role="status"></div>
@@ -385,14 +393,14 @@ function showApp(){$('lg').style.display='none';$('app').style.display='';$('wn'
 async function login(raw){
  const u=slug(raw);if(!u)return;USER=u;ready=false;
  let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY+':'+u));}catch(e){}
- S=loc&&loc.books?{books:loc.books,custom:loc.custom||[],pub:!!loc.pub}:{books:{},custom:[]};
+ S=loc&&loc.books?{books:loc.books,custom:loc.custom||[],pub:!!loc.pub,top:loc.top||[]}:{books:{},custom:[]};
  try{localStorage.setItem(KEY+'-user',u);}catch(e){}
  showApp();
  if(!ON){setSy('📱 Sur cet appareil seulement');return;}
  setSy('⏳ Chargement…');
  try{
   const r=await pull(u);
-  if(r&&r.books){S={books:r.books,custom:r.custom||[],pub:!!r.pub};fillCont();render();}
+  if(r&&r.books){S={books:r.books,custom:r.custom||[],pub:!!r.pub,top:r.top||[]};fillCont();render();}
   ready=true;
   if(!r&&(Object.keys(S.books).length||S.custom.length))save();else setSy('☁️ Synchronisé');
  }catch(e){setSy('⚠️ Connexion impossible (réessayer)');}
@@ -436,18 +444,19 @@ function edit(n){
  <label>Note</label><select id="e_r"><option value="">—</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${+b.r===i?' selected':''}>${'★'.repeat(i)}</option>`).join('')}</select>
  <label>Lu le (date du tampon)</label><input type="date" id="e_dt" value="${esc(b.d)}">
   <label>Ce que j’ai appris sur le pays, son histoire…</label><textarea id="e_n" rows="5">${esc(b.n)}</textarea>
- <div class="row"><button id="e_x">Annuler</button><button id="e_d">Réinitialiser</button><button class="pri" id="e_ok">Enregistrer</button></div>`);
- $('e_x').onclick=close;
+ <label>Autres livres de ce pays</label><div id="e_xs">${(b.x||[]).map(xform).join('')}</div><button type="button" id="e_ax">+ Ajouter un autre livre de ce pays</button>
+  <div class="row"><button id="e_x">Annuler</button><button id="e_d">Réinitialiser</button><button class="pri" id="e_ok">Enregistrer</button></div>`);
+ $('e_x').onclick=close;$('e_ax').onclick=()=>$('e_xs').insertAdjacentHTML('beforeend',xform({}));$('e_xs').onclick=ev=>{if(ev.target.classList.contains('xd'))ev.target.closest('.xb').remove();};
  if($('e_u'))$('e_u').onclick=()=>{$('e_t').value=I.t;$('e_a').value=I.a;};
  $('e_d').onclick=()=>{delete S.books[n];save();close();render();};
- $('e_ok').onclick=()=>{const o=S.books[n]||{},ns=$('e_s').value,nb={s:ns,t:$('e_t').value.trim(),a:$('e_a').value.trim(),r:$('e_r').value,n:$('e_n').value},dt=$('e_dt').value||(o.s==='done'?'':today());if(ns==='done'&&dt)nb.d=dt;nb.u=(o.s!==ns||!o.u)?new Date().toISOString():o.u;S.books[n]=nb;if(ns==='done'&&o.s!=='done')NEWSTAMP=n;save();close();render();if(NEWSTAMP===n)toast(n);};
+ $('e_ok').onclick=()=>{const o=S.books[n]||{},ns=$('e_s').value,nb={s:ns,t:$('e_t').value.trim(),a:$('e_a').value.trim(),r:$('e_r').value,n:$('e_n').value},dt=$('e_dt').value||(o.s==='done'?'':today());if(ns==='done'&&dt)nb.d=dt;nb.u=(o.s!==ns||!o.u)?new Date().toISOString():o.u;const xs=collectX();if(xs.length)nb.x=xs;S.books[n]=nb;if(ns==='done'&&o.s!=='done')NEWSTAMP=n;save();close();render();if(NEWSTAMP===n)toast(n);};
 }
 function backup(){
  open(`<h3>Sauvegarde</h3><p class="hint">Vos données sont enregistrées dans ce navigateur. Copiez ce texte pour le garder en lieu sûr, ou collez une ancienne sauvegarde pour la restaurer.</p>
  <textarea id="b_t" rows="9">${esc(JSON.stringify(S))}</textarea><p class="hint" id="b_m"></p>
  <div class="row"><button id="b_x">Fermer</button><button class="pri" id="b_i">Restaurer ce texte</button></div>`);
  $('b_x').onclick=close;
- $('b_i').onclick=()=>{try{const p=JSON.parse($('b_t').value);if(!p||typeof p.books!=='object')throw 0;S={books:p.books,custom:p.custom||[],pub:!!p.pub};save();fillCont();close();render();}catch(e){$('b_m').textContent='Texte invalide : rien n’a été modifié.';}};
+ $('b_i').onclick=()=>{try{const p=JSON.parse($('b_t').value);if(!p||typeof p.books!=='object')throw 0;S={books:p.books,custom:p.custom||[],pub:!!p.pub,top:p.top||[]};save();fillCont();close();render();}catch(e){$('b_m').textContent='Texte invalide : rien n’a été modifié.';}};
 }
 function addCountry(){
  open(`<h3>Ajouter un pays</h3><p class="hint">Pour un territoire ou un pays absent de la liste.</p><label>Nom</label><input id="a_n">
@@ -476,29 +485,29 @@ const ICO={'Afrique':'🌍','Amériques':'🌎','Asie':'🌏','Europe':'🏰','O
 const LV=[[0,'Passeport vierge'],[1,'Première escale'],[5,'Lecteur·rice voyageur·se'],[10,'Globe-trotter'],[25,'Explorateur·rice'],[50,'Grand·e voyageur·se'],[100,'Ambassadeur·rice des lettres']];
 const entries=()=>groups().flatMap(([c,l])=>l.map(n=>({n,c,b:S.books[n]||{},s:st(n)})));
 const rt=e=>+e.b.r>0?+e.b.r:0;
-function setView(v){VIEW=v;['list','dash','pass','feed'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
-function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();else if(VIEW==='feed'){renderFeed();if(ON&&!FEED&&!FLOAD)loadFeed();}}
+function setView(v){VIEW=v;['list','dash','pass','top','feed'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
+function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();else if(VIEW==='top'){renderTop();if(ON&&!FEED&&!FLOAD)loadFeed();}else if(VIEW==='feed'){renderFeed();if(ON&&!FEED&&!FLOAD)loadFeed();}}
 function renderDash(){
- const E=entries(),tot=E.length,D=E.filter(e=>e.s==='done'),W=E.filter(e=>e.s==='wip'),R=E.filter(rt),gs=groups(),cs=Object.keys(CONT);
+ const E=entries(),tot=E.length,D=E.filter(e=>e.s==='done'),W=E.filter(e=>e.s==='wip'),BK=bk(),R=BK.filter(rt),gs=groups(),cs=Object.keys(CONT);
  const avg=R.length?R.reduce((a,e)=>a+rt(e),0)/R.length:0,fr=x=>x.toLocaleString('fr-FR');
- const words=E.reduce((a,e)=>a+(e.b.n||'').trim().split(/\s+/).filter(Boolean).length,0);
- const yr=String(new Date().getFullYear()),dated=D.filter(e=>e.b.d),last=dated.slice().sort((a,b)=>b.b.d.localeCompare(a.b.d))[0];
+ const words=BK.reduce((a,e)=>a+(e.b.n||'').trim().split(/\s+/).filter(Boolean).length,0);
+ const yr=String(new Date().getFullYear()),dated=BK.filter(e=>e.s==='done'&&e.b.d),last=dated.slice().sort((a,b)=>b.b.d.localeCompare(a.b.d))[0];
  const K=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
  let h='<h2>Statistiques de lecture</h2><div class="kpis">'+
   K(D.length,`pays lus · ${tot?Math.round(D.length/tot*100):0} % du monde`,'ok')+K(W.length,'en cours','wip')+K(tot-D.length-W.length,'à lire')+
   K(avg?avg.toFixed(1).replace('.',',')+' ★':'—',`note moyenne · ${R.length} noté${R.length>1?'s':''}`)+
-  K(dated.filter(e=>e.b.d.startsWith(yr)).length,`terminés en ${yr}`)+
-  K(E.filter(e=>(e.b.t||'').trim()).length,'livres renseignés')+
-  K(new Set(E.map(e=>norm((e.b.a||'').trim())).filter(Boolean)).size,'auteur·rices')+
+  K(dated.filter(e=>e.b.d.startsWith(yr)).length,`livres terminés en ${yr}`)+
+  K(BK.filter(e=>e.s==='done').length,'livres lus')+
+  K(new Set(BK.map(e=>norm((e.b.a||'').trim())).filter(Boolean)).size,'auteur·rices')+
   K(fr(words),'mots dans mes impressions')+
   K(cs.filter(c=>CONT[c].some(n=>st(n)==='done')).length+'/'+cs.length,`continents entamés · ${cs.filter(c=>CONT[c].every(n=>st(n)==='done')).length} complet(s)`)+'</div>';
- if(last)h+=`<p class="hint">Dernier tampon : <b>${esc(last.n)}</b>, le ${fdate(last.b.d)}${last.b.t?' — <i>'+esc(last.b.t)+'</i>':''}.</p>`;
+ if(last)h+=`<p class="hint">Dernier livre terminé : <b>${esc(last.n)}</b>, le ${fdate(last.b.d)}${last.b.t?' — <i>'+esc(last.b.t)+'</i>':''}.</p>`;
  h+='<h2>Progression par continent</h2>'+gs.map(([c,l])=>{const d=l.filter(n=>st(n)==='done').length,w=l.filter(n=>st(n)==='wip').length,p=x=>l.length?x/l.length*100:0;
   return `<button class="crow" data-c="${esc(c)}"><span>${esc(c)}</span><span class="tr"><i class="d" style="width:${p(d)}%"></i><i class="w" style="width:${p(w)}%"></i></span><em>${d}/${l.length} · ${Math.round(p(d))} %</em></button>`;}).join('');
  const chip=e=>`<button class="chip ${e.s}" data-n="${esc(e.n)}">${esc(e.n)}${rt(e)?` <u>${'★'.repeat(rt(e))}</u>`:''}</button>`;
  h+=`<h2>Pays explorés <small>${D.length+W.length}</small></h2>`+(D.length+W.length?(D.length?`<p class="hint">Lus (${D.length})</p><div class="chips">${D.map(chip).join('')}</div>`:'')+(W.length?`<p class="hint">En cours (${W.length})</p><div class="chips">${W.map(chip).join('')}</div>`:''):'<p class="empty">Aucun pays pour l’instant : ouvrez un pays et passez-le « En cours ».</p>');
- const top=R.slice().sort((a,b)=>rt(b)-rt(a)||a.n.localeCompare(b.n,'fr')).slice(0,5),unr=D.filter(e=>!rt(e)).length;
- h+='<h2>Notes</h2>'+(R.length?'<div class="two"><div>'+[5,4,3,2,1].map(i=>{const c=R.filter(e=>rt(e)===i).length;return `<div class="crow hr"><span class="st">${'★'.repeat(i)}</span><span class="tr"><i class="s" style="width:${c/R.length*100}%"></i></span><em>${c}</em></div>`;}).join('')+(unr?`<p class="hint">${unr} pays lu${unr>1?'s':''} sans note.</p>`:'')+'</div><div>'+top.map(e=>`<button class="trow" data-n="${esc(e.n)}"><b>${esc(e.n)}</b> <u>${'★'.repeat(rt(e))}</u><span>${e.b.t?esc(e.b.t):'titre non renseigné'}${e.b.a?' — '+esc(e.b.a):''}</span></button>`).join('')+'</div></div>':'<p class="empty">Aucune note pour l’instant.</p>');
+ const top=R.slice().sort((a,b)=>rt(b)-rt(a)||a.n.localeCompare(b.n,'fr')).slice(0,5),unr=BK.filter(e=>e.s==='done'&&!rt(e)).length;
+ h+='<h2>Notes</h2>'+(R.length?'<div class="two"><div>'+[5,4,3,2,1].map(i=>{const c=R.filter(e=>rt(e)===i).length;return `<div class="crow hr"><span class="st">${'★'.repeat(i)}</span><span class="tr"><i class="s" style="width:${c/R.length*100}%"></i></span><em>${c}</em></div>`;}).join('')+(unr?`<p class="hint">${unr} livre${unr>1?'s':''} lu${unr>1?'s':''} sans note.</p>`:'')+'</div><div>'+top.map(e=>`<button class="trow" data-n="${esc(e.n)}"><b>${esc(e.n)}</b> <u>${'★'.repeat(rt(e))}</u><span>${e.b.t?esc(e.b.t):'titre non renseigné'}${e.b.a?' — '+esc(e.b.a):''}</span></button>`).join('')+'</div></div>':'<p class="empty">Aucune note pour l’instant.</p>');
  $('v-dash').innerHTML=h;
 }
 function stamp(e,i,fresh){
@@ -520,7 +529,7 @@ function renderPass(){
  h+=`<div class="tools" style="margin-top:22px"><select id="pc"><option value="all">Tous les continents</option>${gs.map(([c])=>`<option${PV.c===c?' selected':''}>${esc(c)}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="po"${PV.only?' checked':''}> Tampons obtenus seulement</label></div>`;
  let i=0,any=false;
  gs.forEach(([c,l])=>{if(PV.c!=='all'&&PV.c!==c)return;const it=l.filter(n=>!PV.only||st(n)==='done');if(!it.length)return;any=true;
-  h+=`<h2>${esc(c)} <small>${l.filter(n=>st(n)==='done').length}/${l.length}</small></h2><div class="pgrid">`+it.map(n=>{const e={n,c,b:S.books[n]||{},s:st(n)};i++;const cap=`<span>${esc(n)}</span>`;
+  h+=`<h2>${esc(c)} <small>${l.filter(n=>st(n)==='done').length}/${l.length}</small></h2><div class="pgrid">`+it.map(n=>{const e={n,c,b:S.books[n]||{},s:st(n)};i++;const nx2=(e.b.x||[]).filter(x=>x.s!=='wip').length,cap=`<span>${esc(n)}${nx2?`<br>+${nx2} livre${nx2>1?'s':''}`:''}</span>`;
    return e.s==='done'?`<button class="pstamp on" data-n="${esc(n)}" title="${esc(e.b.t||'')}">${stamp(e,i,n===NEWSTAMP)}${cap}</button>`:`<button class="pstamp off ${e.s}" data-n="${esc(n)}"><i>${e.s==='wip'?'📖':esc(((INFO[n]&&INFO[n].i)||'').toUpperCase())}</i>${cap}</button>`;}).join('')+'</div>';});
  if(!any)h+='<p class="empty">Aucun tampon à afficher.</p>';
  NEWSTAMP='';$('v-pass').innerHTML=h;
@@ -530,7 +539,7 @@ $('t-list').onclick=()=>setView('list');$('t-dash').onclick=()=>setView('dash');
 $('v-dash').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');if(c){fc.value=c.dataset.c;setView('list');render();window.scrollTo(0,0);}else if(n)edit(n.dataset.n);};
 $('v-pass').onclick=e=>{const n=e.target.closest('[data-n]');if(n)edit(n.dataset.n);};
 $('v-pass').onchange=e=>{if(e.target.id==='pc')PV.c=e.target.value;else if(e.target.id==='po')PV.only=e.target.checked;else return;renderPass();};
-let FEED=null,FERR='',FLOAD=false,FPEOPLE=[];
+let FEED=null,FERR='',FLOAD=false,FPEOPLE=[],FROWS=[];
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;if(m<1)return'à l’instant';if(m<60)return`il y a ${Math.round(m)} min`;if(m<1440)return`il y a ${Math.round(m/60)} h`;if(m<10080)return`il y a ${Math.round(m/1440)} j`;return fdate(ts.slice(0,10));};
 const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0;
  return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${'★'.repeat(r)}</u>`:''}${e.ts?' · '+ago(e.ts):''}</span></div></div>`;};
@@ -544,16 +553,39 @@ function renderFeed(){
  $('v-feed').innerHTML=h;
 }
 async function loadFeed(){
- if(!ON)return;FLOAD=true;FERR='';renderFeed();
+ if(!ON)return;FLOAD=true;FERR='';renderFeed();if(VIEW==='top')renderTop();
  try{const r=await fetch(BASE+'?select=name,data&data->>pub=eq.true&order=updated_at.desc&limit=60',{headers:hd()});if(!r.ok)throw 0;
-  const rows=await r.json(),ev=[];FPEOPLE=rows.map(x=>x.name);rows.forEach(x=>{const bk=(x.data&&x.data.books)||{};for(const n in bk){const b=bk[n],ts=b.u||(b.d?b.d+'T12:00:00':'');if(b.s==='done'||b.s==='wip')ev.push({who:x.name,n,b,ts});}});
+  const rows=await r.json(),ev=[];FPEOPLE=rows.map(x=>x.name);FROWS=rows;rows.forEach(x=>{const bk=(x.data&&x.data.books)||{};for(const n in bk)[bk[n]].concat(bk[n].x||[]).forEach(b=>{const ts=b.u||(b.d?b.d+'T12:00:00':'');if(b.s==='done'||b.s==='wip')ev.push({who:x.name,n,b,ts});});});
   ev.sort((a,b)=>b.ts.localeCompare(a.ts));FEED=ev.slice(0,50);
  }catch(e){FERR='Impossible de charger le fil (la table doit autoriser la lecture des autres lignes).';}
- FLOAD=false;renderFeed();
+ FLOAD=false;renderFeed();if(VIEW==='top')renderTop();
 }
 $('t-feed').onclick=()=>setView('feed');
 $('v-feed').onchange=e=>{if(e.target.id==='fp'){S.pub=e.target.checked;save();}};
 $('v-feed').onclick=e=>{if(e.target.id==='fr')loadFeed();};
+const MED=['🥇','🥈','🥉','4','5'],normTop=()=>Array.from({length:5},(_,k)=>(S.top||[])[k]||null);
+const bk=()=>entries().flatMap(e=>[e].concat((e.b.x||[]).map(x=>({n:e.n,c:e.c,b:x,s:x.s||'done'}))));
+const libBooks=()=>bk().filter(e=>(e.b.t||'').trim()&&e.s!=='todo').map(e=>({n:e.n,t:e.b.t.trim(),a:(e.b.a||'').trim(),r:rt(e)}));
+const xform=x=>`<div class="xb" data-u="${esc(x.u||'')}"><div class="xr"><b>Autre livre</b><button type="button" class="xd">Supprimer</button></div><label>Titre</label><input class="x_t" value="${esc(x.t)}"><label>Auteur·rice</label><input class="x_a" value="${esc(x.a)}"><label>Statut</label><select class="x_s"><option value="done"${x.s!=='wip'?' selected':''}>Lu</option><option value="wip"${x.s==='wip'?' selected':''}>En cours</option></select><label>Note</label><select class="x_r"><option value="">—</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${+x.r===i?' selected':''}>${'★'.repeat(i)}</option>`).join('')}</select><label>Lu le</label><input type="date" class="x_d" value="${esc(x.d)}"><label>Impressions</label><textarea class="x_n" rows="3">${esc(x.n)}</textarea></div>`;
+function collectX(){return [...document.querySelectorAll('#e_xs .xb')].map(el=>{const q=c=>el.querySelector(c).value,o={s:q('.x_s'),t:q('.x_t').trim(),a:q('.x_a').trim(),r:q('.x_r'),n:q('.x_n')};
+ if(o.s==='done'){const d=q('.x_d')||(el.dataset.u?'':today());if(d)o.d=d;}
+ o.u=el.dataset.u||new Date().toISOString();return o;}).filter(o=>o.t||o.a||o.n);}
+function renderTop(){
+ const L=libBooks(),T=normTop();
+ let h=`<h2>Mon top 5</h2><p class="hint">Mes cinq livres préférés du tour du monde, du meilleur au cinquième.</p><label class="chk"><input type="checkbox" id="fp2"${S.pub?' checked':''}> Visible par les autres lecteurs (même case de partage que le fil)</label>`;
+ if(!L.length)h+='<p class="empty">Renseignez d’abord le titre de quelques livres pour pouvoir les classer.</p>';
+ else h+='<div style="margin-top:14px">'+T.map((z,i)=>{const hit=z&&L.some(b=>b.n===z.n&&b.t===z.t);return `<div class="tp"><i>${MED[i]}</i><select data-i="${i}"><option value="">— Choisir un livre —</option>${z&&!hit?`<option value="s" selected>${esc(z.t)} — ${esc(z.a||'?')} (${esc(z.n)})</option>`:''}${L.map((b,j)=>`<option value="${j}"${z&&z.n===b.n&&z.t===b.t?' selected':''}>${esc(b.t)} — ${esc(b.a||'?')} (${esc(b.n)})${b.r?' '+'★'.repeat(b.r):''}</option>`).join('')}</select><button data-mv="${i}" data-d="-1" aria-label="Monter">↑</button><button data-mv="${i}" data-d="1" aria-label="Descendre">↓</button></div>`;}).join('')+'</div>';
+ h+='<h2>Les classements des autres</h2>';
+ const oth=FROWS.filter(x=>x.name!==USER&&x.data&&(x.data.top||[]).some(Boolean));
+ h+=!ON?'<p class="empty">Nécessite la synchronisation en ligne (config.js).</p>':FLOAD?'<p class="empty">Chargement…</p>':FERR?`<p class="empty">${esc(FERR)}</p>`:oth.length?oth.map(x=>`<div class="topc"><b>${esc(nice(x.name))}</b><ul>${x.data.top.map((b,i)=>b?`<li>${MED[i]} <em>${esc(b.t)}</em> — ${esc(b.a||'')} <span class="hint">(${esc(b.n)})</span></li>`:'').join('')}</ul></div>`).join(''):'<p class="empty">Aucun classement partagé pour l’instant (chaque lecteur doit activer le partage).</p>';
+ $('v-top').innerHTML=h;
+}
+$('t-top').onclick=()=>setView('top');
+$('v-top').onchange=e=>{const t=e.target;if(t.id==='fp2'){S.pub=t.checked;save();return;}if(t.dataset.i===undefined||t.value==='s')return;
+ const i=+t.dataset.i,b=libBooks()[+t.value];S.top=normTop();
+ if(!b)S.top[i]=null;else{S.top=S.top.map(z=>z&&z.n===b.n&&z.t===b.t?null:z);S.top[i]={n:b.n,t:b.t,a:b.a};}
+ save();renderTop();};
+$('v-top').onclick=e=>{const m=e.target.dataset.mv;if(m===undefined)return;const i=+m,j=i+ +e.target.dataset.d;if(j<0||j>4)return;S.top=normTop();[S.top[i],S.top[j]]=[S.top[j],S.top[i]];save();renderTop();};
 let last='';try{last=localStorage.getItem(KEY+'-user')||'';}catch(e){}
 if(last)login(last);
 </script>
