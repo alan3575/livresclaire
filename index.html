@@ -530,14 +530,14 @@ $('t-list').onclick=()=>setView('list');$('t-dash').onclick=()=>setView('dash');
 $('v-dash').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');if(c){fc.value=c.dataset.c;setView('list');render();window.scrollTo(0,0);}else if(n)edit(n.dataset.n);};
 $('v-pass').onclick=e=>{const n=e.target.closest('[data-n]');if(n)edit(n.dataset.n);};
 $('v-pass').onchange=e=>{if(e.target.id==='pc')PV.c=e.target.value;else if(e.target.id==='po')PV.only=e.target.checked;else return;renderPass();};
-let FEED=null,FERR='',FLOAD=false;
+let FEED=null,FERR='',FLOAD=false,FPEOPLE=[];
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;if(m<1)return'à l’instant';if(m<60)return`il y a ${Math.round(m)} min`;if(m<1440)return`il y a ${Math.round(m/60)} h`;if(m<10080)return`il y a ${Math.round(m/1440)} j`;return fdate(ts.slice(0,10));};
 const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0;
- return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${'★'.repeat(r)}</u>`:''} · ${ago(e.ts)}</span></div></div>`;};
+ return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${'★'.repeat(r)}</u>`:''}${e.ts?' · '+ago(e.ts):''}</span></div></div>`;};
 function renderFeed(){
  let h=`<h2>Fil d’actualité</h2><label class="chk"><input type="checkbox" id="fp"${S.pub?' checked':''}> Partager mon activité (pays, titre, auteur, note, date) avec les autres lecteurs</label><p class="hint">Désactivé par défaut. Vos impressions restent privées.</p>`;
  if(!ON)h+='<p class="empty">Le fil nécessite la synchronisation en ligne (config.js).</p>';
- else{h+='<div class="tools"><button id="fr">↻ Actualiser</button></div>';
+ else{h+='<div class="tools"><button id="fr">↻ Actualiser</button></div>'+((FEED&&!FLOAD&&!FERR)?`<p class="hint">${FPEOPLE.length?'Partagent leur activité : '+FPEOPLE.map(x=>x===USER?'vous':esc(nice(x))).join(', ')+'.':'Personne ne partage encore : chaque lecteur doit cocher la case de son côté.'}</p>`:'');
   if(FLOAD)h+='<p class="empty">Chargement…</p>';else if(FERR)h+=`<p class="empty">${esc(FERR)}</p>`;
   else if(FEED&&!FEED.length)h+='<p class="empty">Rien pour l’instant : le fil montre l’activité des personnes qui ont activé le partage.</p>';
   else if(FEED)h+=FEED.map(feedItem).join('');}
@@ -546,7 +546,7 @@ function renderFeed(){
 async function loadFeed(){
  if(!ON)return;FLOAD=true;FERR='';renderFeed();
  try{const r=await fetch(BASE+'?select=name,data&data->>pub=eq.true&order=updated_at.desc&limit=60',{headers:hd()});if(!r.ok)throw 0;
-  const ev=[];(await r.json()).forEach(x=>{const bk=(x.data&&x.data.books)||{};for(const n in bk){const b=bk[n],ts=b.u||(b.d?b.d+'T12:00:00':'');if(ts&&(b.s==='done'||b.s==='wip'))ev.push({who:x.name,n,b,ts});}});
+  const rows=await r.json(),ev=[];FPEOPLE=rows.map(x=>x.name);rows.forEach(x=>{const bk=(x.data&&x.data.books)||{};for(const n in bk){const b=bk[n],ts=b.u||(b.d?b.d+'T12:00:00':'');if(b.s==='done'||b.s==='wip')ev.push({who:x.name,n,b,ts});}});
   ev.sort((a,b)=>b.ts.localeCompare(a.ts));FEED=ev.slice(0,50);
  }catch(e){FERR='Impossible de charger le fil (la table doit autoriser la lecture des autres lignes).';}
  FLOAD=false;renderFeed();
