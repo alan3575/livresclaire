@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tour du monde en livres</title>
-<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Aussi appelé reading challenge, défi lecture mondial.">
+<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Aussi appelé reading challenge, défi lecture mondial.">
 <style>
 :root{
   --bg:#f7f4ec;
@@ -88,6 +88,52 @@ h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;fon
 #lg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);z-index:30}
 .who{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted);margin:0 0 12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .who button{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--border);font-family:system-ui,sans-serif;overflow-x:auto}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 12px;color:var(--muted);white-space:nowrap}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--todo);border-radius:3px;padding:10px 12px;font-family:system-ui,sans-serif}
+.kpi.ok{border-top-color:var(--ok)}.kpi.wip{border-top-color:var(--wip)}
+.kpi b{display:block;font-family:Georgia,serif;font-size:1.7rem;font-weight:600;line-height:1.15}
+.kpi span{font-size:.78rem;color:var(--muted)}
+.crow{display:grid;grid-template-columns:110px 1fr 100px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:5px 0;font-family:system-ui,sans-serif;font-size:.88rem}
+button.crow:hover{background:color-mix(in srgb,var(--ok) 6%,transparent)}
+.crow .tr{height:10px;border-radius:99px;background:var(--border);overflow:hidden;display:flex}
+.crow .tr i{display:block;height:100%}.tr .d{background:var(--ok)}.tr .w{background:var(--wip)}.tr .s{background:#c9a24a}
+.crow em{font-style:normal;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.crow.hr{grid-template-columns:80px 1fr 34px}.hr span.st{color:#b88a2a;letter-spacing:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-family:system-ui,sans-serif;font-size:.8rem;padding:4px 10px;border-radius:99px}
+.chip.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.chip.wip{border-color:var(--wip);background:color-mix(in srgb,var(--wip) 8%,var(--card))}
+u{text-decoration:none;color:#b88a2a;font-size:.75rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.trow{display:block;width:100%;text-align:left;margin-bottom:6px}
+.trow span{display:block;font-size:.8rem;color:var(--muted);font-style:italic}
+.cover{display:flex;align-items:center;gap:14px;background:#44594a;color:#eadfb6;border-radius:8px;padding:18px 20px;box-shadow:inset 0 0 0 4px #44594a,inset 0 0 0 5px rgba(234,223,182,.45);font-family:system-ui,sans-serif}
+.cover .em{font-size:2.4rem}.cover small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:.68rem;opacity:.8}
+.cover b{display:block;font-family:Georgia,serif;font-size:1.5rem;font-weight:600}
+.cover .nb{margin-left:auto;text-align:right}.cover .nb b{font-size:2rem}
+.badges{display:flex;flex-wrap:wrap;gap:10px;font-family:system-ui,sans-serif}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px;text-align:center;font-size:.7rem;color:var(--muted)}
+.bdg i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid var(--border);font-style:normal;font-size:1.2rem;font-weight:700;filter:grayscale(1);opacity:.45}
+.bdg.on{color:var(--text)}.bdg.on i{border-color:#b88a2a;background:#f3e8c4;color:#7a5a12;filter:none;opacity:1}
+.chk{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px 4px;padding:14px 8px 8px;background:color-mix(in srgb,var(--card) 75%,#efe6c8);border:1px solid var(--border);border-radius:4px}
+.pstamp{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:6px 2px;min-height:122px;font-family:system-ui,sans-serif}
+.pstamp:hover{background:rgba(255,255,255,.45)}
+.pstamp span{font-size:.72rem;line-height:1.2;max-width:100px;text-align:center;color:var(--muted)}.pstamp.on span{color:var(--text)}
+.pstamp svg{width:92px;height:92px;mix-blend-mode:multiply;opacity:.92;transform:rotate(var(--r));transition:transform .2s}
+.pstamp:hover svg{transform:rotate(var(--r)) scale(1.07)}
+.pstamp svg.new{animation:thud .55s ease-out}
+@keyframes thud{0%{transform:rotate(var(--r)) scale(2.4);opacity:0}60%{transform:rotate(var(--r)) scale(.93);opacity:1}100%{transform:rotate(var(--r)) scale(1)}}
+.pstamp i{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;border:2px dashed #cdc7b6;color:#cdc7b6;font:700 1.35rem system-ui,sans-serif;letter-spacing:.06em}
+.pstamp.wip i{border-color:var(--wip);opacity:.75;font-size:1.6rem}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.25s;background:#302d27;color:#fff;border-radius:6px;padding:10px 14px;font-family:system-ui,sans-serif;font-size:.9rem;z-index:25;max-width:92vw}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{margin-left:8px;padding:3px 8px}
+@media(max-width:560px){.two{grid-template-columns:1fr}.crow{grid-template-columns:84px 1fr 88px}}
+@media(prefers-reduced-motion:reduce){.pstamp svg.new{animation:none}}
 </style>
 </head>
 <body>
@@ -97,6 +143,8 @@ h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;fon
 <div class="bar"><i id="pb"></i></div>
 <div class="stats" id="st"></div>
 <div class="who"><span id="wn"></span><button id="sy"></button><button id="lo">Changer de personne</button></div>
+<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button></nav>
+<section id="v-list">
 <div id="map"></div>
 <div class="legend"><span><i class="todo"></i>À lire</span><span><i class="wip"></i>En cours</span><span><i class="done"></i>Lu</span></div>
 <div class="tools">
@@ -107,7 +155,12 @@ h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;fon
 <button id="bk">💾 Sauvegarde</button>
 </div>
 <div id="list"></div>
+</section>
+<section id="v-dash" hidden></section>
+<section id="v-pass" hidden></section>
 </main>
+<div id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs></svg>
 <div id="lg"><div class="modal"><h3>📚 Tour du monde en livres</h3><p class="hint">Qui lit ? Entrez votre prénom pour retrouver vos lectures, sur n’importe quel appareil.</p><label>Prénom</label><input id="lg_n" autocomplete="off" autocapitalize="none"><div class="row"><button class="pri" id="lg_ok">Continuer</button></div><p class="hint" id="lg_m"></p></div></div>
 <div id="ov"><div class="modal" id="md"></div></div>
 <script src="config.js"></script>
@@ -364,7 +417,7 @@ function render(){
   }).join('')+'</div>';
  });
  $('list').innerHTML=h||'<p class="empty">Aucun pays ne correspond.</p>';
- paintMap();
+ paintMap();extra();
 }
 function paintMap(){document.querySelectorAll('#map path').forEach(p=>{const n=ISO[p.dataset.i];p.setAttribute('class',n?st(n):'x');});}
 function open(html){$('md').innerHTML=html;$('ov').classList.add('on');}
@@ -377,12 +430,13 @@ function edit(n){
  <label>Titre du livre</label><input id="e_t" value="${esc(b.t)}">
  <label>Auteur·rice</label><input id="e_a" value="${esc(b.a)}">
  <label>Note</label><select id="e_r"><option value="">—</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${+b.r===i?' selected':''}>${'★'.repeat(i)}</option>`).join('')}</select>
- <label>Ce que j’ai appris sur le pays, son histoire…</label><textarea id="e_n" rows="5">${esc(b.n)}</textarea>
+ <label>Lu le (date du tampon)</label><input type="date" id="e_dt" value="${esc(b.d)}">
+  <label>Ce que j’ai appris sur le pays, son histoire…</label><textarea id="e_n" rows="5">${esc(b.n)}</textarea>
  <div class="row"><button id="e_x">Annuler</button><button id="e_d">Réinitialiser</button><button class="pri" id="e_ok">Enregistrer</button></div>`);
  $('e_x').onclick=close;
  if($('e_u'))$('e_u').onclick=()=>{$('e_t').value=I.t;$('e_a').value=I.a;};
  $('e_d').onclick=()=>{delete S.books[n];save();close();render();};
- $('e_ok').onclick=()=>{S.books[n]={s:$('e_s').value,t:$('e_t').value.trim(),a:$('e_a').value.trim(),r:$('e_r').value,n:$('e_n').value};save();close();render();};
+ $('e_ok').onclick=()=>{const o=S.books[n]||{},ns=$('e_s').value,nb={s:ns,t:$('e_t').value.trim(),a:$('e_a').value.trim(),r:$('e_r').value,n:$('e_n').value},dt=$('e_dt').value||(o.s==='done'?'':today());if(ns==='done'&&dt)nb.d=dt;S.books[n]=nb;if(ns==='done'&&o.s!=='done')NEWSTAMP=n;save();close();render();if(NEWSTAMP===n)toast(n);};
 }
 function backup(){
  open(`<h3>Sauvegarde</h3><p class="hint">Vos données sont enregistrées dans ce navigateur. Copiez ce texte pour le garder en lieu sûr, ou collez une ancienne sauvegarde pour la restaurer.</p>
@@ -407,6 +461,71 @@ $('lg_ok').onclick=()=>{const v=$('lg_n').value;if(!slug(v)){$('lg_m').textConte
 $('lg_n').onkeydown=e=>{if(e.key==='Enter')$('lg_ok').click();};
 $('lo').onclick=()=>{try{localStorage.removeItem(KEY+'-user');}catch(e){}USER='';ready=false;S={books:{},custom:[]};$('app').style.display='none';$('lg').style.display='flex';$('lg_n').value='';};
 $('sy').onclick=()=>{if(ON&&!ready&&USER)login(USER);};
+/* ===== Onglets, tableau de bord, passeport ===== */
+let VIEW='list',NEWSTAMP='',tt=null;const PV={c:'all',only:false};
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const fdate=(d,o)=>{const x=new Date(d+'T12:00:00');return d&&!isNaN(x)?x.toLocaleDateString('fr-FR',o||{day:'numeric',month:'long',year:'numeric'}):'';};
+const nice=s=>s.replace(/-/g,' ').replace(/(^|\s)\S/g,m=>m.toUpperCase());
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const INK={'Afrique':'#b0502c','Amériques':'#2c6c8c','Asie':'#8b3a5c','Europe':'#55468a','Océanie':'#1f7568'};
+const ICO={'Afrique':'🌍','Amériques':'🌎','Asie':'🌏','Europe':'🏰','Océanie':'🏝️'};
+const LV=[[0,'Passeport vierge'],[1,'Première escale'],[5,'Lecteur·rice voyageur·se'],[10,'Globe-trotter'],[25,'Explorateur·rice'],[50,'Grand·e voyageur·se'],[100,'Ambassadeur·rice des lettres']];
+const entries=()=>groups().flatMap(([c,l])=>l.map(n=>({n,c,b:S.books[n]||{},s:st(n)})));
+const rt=e=>+e.b.r>0?+e.b.r:0;
+function setView(v){VIEW=v;['list','dash','pass'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
+function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();}
+function renderDash(){
+ const E=entries(),tot=E.length,D=E.filter(e=>e.s==='done'),W=E.filter(e=>e.s==='wip'),R=E.filter(rt),gs=groups(),cs=Object.keys(CONT);
+ const avg=R.length?R.reduce((a,e)=>a+rt(e),0)/R.length:0,fr=x=>x.toLocaleString('fr-FR');
+ const words=E.reduce((a,e)=>a+(e.b.n||'').trim().split(/\s+/).filter(Boolean).length,0);
+ const yr=String(new Date().getFullYear()),dated=D.filter(e=>e.b.d),last=dated.slice().sort((a,b)=>b.b.d.localeCompare(a.b.d))[0];
+ const K=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
+ let h='<h2>Statistiques de lecture</h2><div class="kpis">'+
+  K(D.length,`pays lus · ${tot?Math.round(D.length/tot*100):0} % du monde`,'ok')+K(W.length,'en cours','wip')+K(tot-D.length-W.length,'à lire')+
+  K(avg?avg.toFixed(1).replace('.',',')+' ★':'—',`note moyenne · ${R.length} noté${R.length>1?'s':''}`)+
+  K(dated.filter(e=>e.b.d.startsWith(yr)).length,`terminés en ${yr}`)+
+  K(E.filter(e=>(e.b.t||'').trim()).length,'livres renseignés')+
+  K(new Set(E.map(e=>norm((e.b.a||'').trim())).filter(Boolean)).size,'auteur·rices')+
+  K(fr(words),'mots dans mes impressions')+
+  K(cs.filter(c=>CONT[c].some(n=>st(n)==='done')).length+'/'+cs.length,`continents entamés · ${cs.filter(c=>CONT[c].every(n=>st(n)==='done')).length} complet(s)`)+'</div>';
+ if(last)h+=`<p class="hint">Dernier tampon : <b>${esc(last.n)}</b>, le ${fdate(last.b.d)}${last.b.t?' — <i>'+esc(last.b.t)+'</i>':''}.</p>`;
+ h+='<h2>Progression par continent</h2>'+gs.map(([c,l])=>{const d=l.filter(n=>st(n)==='done').length,w=l.filter(n=>st(n)==='wip').length,p=x=>l.length?x/l.length*100:0;
+  return `<button class="crow" data-c="${esc(c)}"><span>${esc(c)}</span><span class="tr"><i class="d" style="width:${p(d)}%"></i><i class="w" style="width:${p(w)}%"></i></span><em>${d}/${l.length} · ${Math.round(p(d))} %</em></button>`;}).join('');
+ const chip=e=>`<button class="chip ${e.s}" data-n="${esc(e.n)}">${esc(e.n)}${rt(e)?` <u>${'★'.repeat(rt(e))}</u>`:''}</button>`;
+ h+=`<h2>Pays explorés <small>${D.length+W.length}</small></h2>`+(D.length+W.length?(D.length?`<p class="hint">Lus (${D.length})</p><div class="chips">${D.map(chip).join('')}</div>`:'')+(W.length?`<p class="hint">En cours (${W.length})</p><div class="chips">${W.map(chip).join('')}</div>`:''):'<p class="empty">Aucun pays pour l’instant : ouvrez un pays et passez-le « En cours ».</p>');
+ const top=R.slice().sort((a,b)=>rt(b)-rt(a)||a.n.localeCompare(b.n,'fr')).slice(0,5),unr=D.filter(e=>!rt(e)).length;
+ h+='<h2>Notes</h2>'+(R.length?'<div class="two"><div>'+[5,4,3,2,1].map(i=>{const c=R.filter(e=>rt(e)===i).length;return `<div class="crow hr"><span class="st">${'★'.repeat(i)}</span><span class="tr"><i class="s" style="width:${c/R.length*100}%"></i></span><em>${c}</em></div>`;}).join('')+(unr?`<p class="hint">${unr} pays lu${unr>1?'s':''} sans note.</p>`:'')+'</div><div>'+top.map(e=>`<button class="trow" data-n="${esc(e.n)}"><b>${esc(e.n)}</b> <u>${'★'.repeat(rt(e))}</u><span>${e.b.t?esc(e.b.t):'titre non renseigné'}${e.b.a?' — '+esc(e.b.a):''}</span></button>`).join('')+'</div></div>':'<p class="empty">Aucune note pour l’instant.</p>');
+ $('v-dash').innerHTML=h;
+}
+function stamp(e,i,fresh){
+ const{n,c,b}=e,code=((INFO[n]&&INFO[n].i)||norm(n).replace(/[^a-z]/g,'').slice(0,2)||'??').toUpperCase(),col=INK[c]||'#66604f',
+ h=[...n].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),up=n.toUpperCase(),r=rt(e),bt=(b.t||'').trim(),
+ fs=Math.max(4.2,Math.min(7.6,138/(up.length*.86))).toFixed(1),
+ bot=(b.d?fdate(b.d,{day:'2-digit',month:'short',year:'numeric'}):c).toUpperCase(),
+ T=(x,y,s,w,x2)=>`<text x="60" y="${y}" font-size="${s}" font-weight="${w}" ${x2||''}>${x}</text>`;
+ return `<svg viewBox="0 0 120 120" class="${fresh?'new':''}" style="--r:${(h%19)-9}deg" aria-hidden="true"><g filter="url(#ink)" fill="${col}" stroke="${col}" font-family="Arial,Helvetica,sans-serif"><circle cx="60" cy="60" r="57" fill="none" stroke-width="2.6"/><circle cx="60" cy="60" r="47" fill="none" stroke-width="1.1"/><path id="pt${i}" d="M11 60A49 49 0 0 1 109 60" fill="none" stroke="none"/><path id="pb${i}" d="M6.5 60A53.5 53.5 0 0 0 113.5 60" fill="none" stroke="none"/><text font-size="${fs}" font-weight="700" letter-spacing=".8" text-anchor="middle" stroke="none"><textPath href="#pt${i}" startOffset="50%">${esc(up)}</textPath></text><text font-size="7" font-weight="700" letter-spacing="1.2" text-anchor="middle" stroke="none"><textPath href="#pb${i}" startOffset="50%">${esc(bot)}</textPath></text><g stroke="none" text-anchor="middle">${T('VISA',33,5.5,700,'letter-spacing="2"')}${r?T('★'.repeat(r),44,8,400):''}${T(code,69,code.length>2?20:30,800,'letter-spacing="1"')}${bt?T(esc(trunc(bt,24)),83,6.2,400,'font-style="italic"'):''}</g><path d="M34 74H86" stroke-width=".8"/></g></svg>`;
+}
+function renderPass(){
+ const E=entries(),tot=E.length,done=E.filter(e=>e.s==='done').length,L=LV.filter(l=>l[0]<=tot),gs=groups();
+ if(tot>100)L.push([tot,'Citoyen·ne du monde']);
+ const lv=L.filter(l=>done>=l[0]).pop(),nx=L.find(l=>l[0]>done);
+ let h=`<div class="cover"><span class="em">🌍</span><div><small>Passeport littéraire</small><b>${esc(nice(USER))}</b><small>${lv[1]}</small></div><div class="nb"><b>${done}</b><small>/ ${tot} tampons</small></div></div>`+
+  (nx?`<div class="bar" style="margin:10px 0 4px"><i style="width:${(done-lv[0])/(nx[0]-lv[0])*100}%"></i></div><p class="hint">Encore ${nx[0]-done} pays pour devenir « ${nx[1]} ».</p>`:'<p class="hint">Tous les tampons sont débloqués. Bravo !</p>');
+ const B=[1,10,25,50,100].filter(k=>k<=tot).map(k=>[done>=k,String(k),k+' pays lu'+(k>1?'s':''),'']).concat(Object.keys(CONT).map(c=>{const l=CONT[c],d=l.filter(n=>st(n)==='done').length;return[d===l.length,ICO[c],'Visa '+c,d+'/'+l.length];}));
+ h+='<h2>Jalons et visas</h2><div class="badges">'+B.map(([on,i,t,s])=>`<div class="bdg ${on?'on':''}" title="${esc(s)}"><i>${i}</i><span>${esc(t)}</span></div>`).join('')+'</div>';
+ h+=`<div class="tools" style="margin-top:22px"><select id="pc"><option value="all">Tous les continents</option>${gs.map(([c])=>`<option${PV.c===c?' selected':''}>${esc(c)}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="po"${PV.only?' checked':''}> Tampons obtenus seulement</label></div>`;
+ let i=0,any=false;
+ gs.forEach(([c,l])=>{if(PV.c!=='all'&&PV.c!==c)return;const it=l.filter(n=>!PV.only||st(n)==='done');if(!it.length)return;any=true;
+  h+=`<h2>${esc(c)} <small>${l.filter(n=>st(n)==='done').length}/${l.length}</small></h2><div class="pgrid">`+it.map(n=>{const e={n,c,b:S.books[n]||{},s:st(n)};i++;const cap=`<span>${esc(n)}</span>`;
+   return e.s==='done'?`<button class="pstamp on" data-n="${esc(n)}" title="${esc(e.b.t||'')}">${stamp(e,i,n===NEWSTAMP)}${cap}</button>`:`<button class="pstamp off ${e.s}" data-n="${esc(n)}"><i>${e.s==='wip'?'📖':esc(((INFO[n]&&INFO[n].i)||'').toUpperCase())}</i>${cap}</button>`;}).join('')+'</div>';});
+ if(!any)h+='<p class="empty">Aucun tampon à afficher.</p>';
+ NEWSTAMP='';$('v-pass').innerHTML=h;
+}
+function toast(n){const t=$('toast');t.innerHTML=`🛂 Nouveau tampon : <b>${esc(n)}</b> <button id="to_go">Voir mon passeport</button>`;t.classList.add('on');$('to_go').onclick=()=>{t.classList.remove('on');setView('pass');window.scrollTo(0,0);};clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),6000);}
+$('t-list').onclick=()=>setView('list');$('t-dash').onclick=()=>setView('dash');$('t-pass').onclick=()=>setView('pass');
+$('v-dash').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');if(c){fc.value=c.dataset.c;setView('list');render();window.scrollTo(0,0);}else if(n)edit(n.dataset.n);};
+$('v-pass').onclick=e=>{const n=e.target.closest('[data-n]');if(n)edit(n.dataset.n);};
+$('v-pass').onchange=e=>{if(e.target.id==='pc')PV.c=e.target.value;else if(e.target.id==='po')PV.only=e.target.checked;else return;renderPass();};
 let last='';try{last=localStorage.getItem(KEY+'-user')||'';}catch(e){}
 if(last)login(last);
 </script>
