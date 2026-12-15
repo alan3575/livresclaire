@@ -184,6 +184,11 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 .share-panel .share-action label{display:flex;align-items:center;gap:8px;font-weight:650;font-size:.9rem;cursor:pointer}.share-panel .share-action input{width:18px;height:18px;accent-color:var(--accent)}
 .share-panel .share-status{display:block;margin-top:6px;font-size:.75rem;color:var(--muted);line-height:1.35}
 @media(max-width:650px){.share-panel{align-items:stretch;flex-direction:column;gap:10px}.share-panel .share-action{max-width:none;min-width:0}}
+.share-panel .share-mini{display:none;border:0;background:transparent;color:var(--muted);font:600 .78rem system-ui,sans-serif;cursor:pointer;padding:4px 7px;white-space:nowrap}
+.share-panel.is-compact{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:5px 0 8px;padding:2px 6px;border:0;border-left:0;background:transparent;min-height:22px}
+.share-panel.is-compact>div,.share-panel.is-compact .share-action{display:none}
+.share-panel.is-compact .share-mini{display:inline-flex;align-items:center;gap:5px}
+.share-panel.is-compact .share-mini .share-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
 </style>
 </head>
 <body>
@@ -195,11 +200,12 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <div class="who"><span id="wn"></span><button id="sy"></button><button id="cvst" title="Relancer la recherche des couvertures"></button><button id="lo">Changer de personne</button></div>
 <section class="share-panel" id="share-panel" aria-label="Partage des lectures">
  <div><h2>🤝 Partager mes lectures avec le groupe</h2>
-  <p>En partageant tes lectures, tu aides à faire avancer la carte et le défi collectifs. Tu peux aussi découvrir ce que les autres lisent et comparer vos parcours.</p>
-  <p class="share-benefits"><b>À quoi sert le partage ?</b> Il alimente la carte collective, les découvertes de pays et les points du défi, le fil d’actualité ainsi que les classements et les Top 5.</p>
-  <p class="share-benefits"><b>Quelles données sont visibles ?</b> Ton pseudo, les pays et statuts de lecture, les titres, auteurs, dates, notes, impressions et ton Top 5. Ces informations sont accessibles aux autres participants lorsque le partage est activé. Tu peux le désactiver à tout moment ; tes lectures restent enregistrées dans ton espace personnel, mais ne sont plus affichées dans les vues collectives.</p>
+  <p>Partage tes lectures pour alimenter la carte, le défi et les classements, et découvrir celles des autres.</p>
+  <p class="share-benefits"><b>Pourquoi partager ?</b> Pour participer au défi collectif et voir les lectures du groupe.</p>
+  <p class="share-benefits"><b>Données partagées :</b> ton pseudo et tes informations de lecture (livres, pays, notes et avis). Tu peux désactiver le partage à tout moment ; tes lectures personnelles restent enregistrées.</p>
  </div>
  <div class="share-action"><label><input type="checkbox" id="home-share"> Activer le partage</label><span class="share-status" id="share-status" aria-live="polite"></span></div>
+ <button type="button" class="share-mini" id="share-expand" aria-label="Afficher les réglages du partage"><i class="share-dot"></i> Partage activé · Modifier</button>
 </section>
 <nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-challenge" role="tab" aria-selected="false">🌍 Défi collectif</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-top" role="tab" aria-selected="false">🏆 Top 5</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
 <section id="v-list">
@@ -439,8 +445,8 @@ function save(){
  timer=setTimeout(async()=>{try{await push();setSy('☁️ Synchronisé');}catch(e){setSy('⚠️ Non synchronisé (réessayer)');}},600);
 }
 function updateSharePanel(){
- const box=$('home-share'),status=$('share-status');if(!box||!status)return;
- box.checked=!!S.pub;box.disabled=!ON;
+ const box=$('home-share'),status=$('share-status'),panel=$('share-panel');if(!box||!status)return;
+ box.checked=!!S.pub;box.disabled=!ON;if(panel)panel.classList.toggle('is-compact',!!S.pub);
  status.textContent=!ON?'Partage indisponible : la synchronisation en ligne n’est pas configurée.':S.pub?'Partage activé · les données indiquées ci-dessus alimentent les espaces collectifs.':'Partage désactivé · tes lectures ne sont pas affichées dans les espaces collectifs.';
  const fp=$('fp'),fp2=$('fp2');if(fp)fp.checked=!!S.pub;if(fp2)fp2.checked=!!S.pub;
 }
@@ -623,6 +629,7 @@ function renderPass(){
 function toast(n){const t=$('toast');t.innerHTML=`🛂 Nouveau tampon : <b>${esc(n)}</b> <button id="to_go">Voir mon passeport</button>`;t.classList.add('on');$('to_go').onclick=()=>{t.classList.remove('on');setView('pass');window.scrollTo(0,0);};clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),6000);}
 $('t-list').onclick=()=>setView('list');$('t-dash').onclick=()=>setView('dash');$('t-pass').onclick=()=>setView('pass');
 $('home-share').onchange=e=>setShare(e.target.checked);
+$('share-expand').onclick=()=>{const p=$('share-panel');if(p)p.classList.remove('is-compact');};
 $('v-dash').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');if(c){fc.value=c.dataset.c;setView('list');render();window.scrollTo(0,0);}else if(n)edit(n.dataset.n);};
 $('v-pass').onclick=e=>{const n=e.target.closest('[data-n]');if(n)edit(n.dataset.n);};
 $('v-pass').onchange=e=>{if(e.target.id==='pc')PV.c=e.target.value;else if(e.target.id==='po')PV.only=e.target.checked;else return;renderPass();};
