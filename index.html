@@ -433,7 +433,7 @@ let S={books:{},custom:[]},USER='',ready=false,timer=null;
 const CFG=window.CONFIG||{};
 const ON=!!(CFG.url&&CFG.key&&!/COLLER/.test(CFG.url));
 const BASE=(CFG.url||'').replace(/\/+$/,'')+'/rest/v1/saves';
-const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slug=s=>norm(String(s??'').trim()).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const setSy=t=>{const e=$('sy');if(e)e.textContent=t;};
 function hd(){const h={apikey:CFG.key,'Content-Type':'application/json'};if(CFG.key.startsWith('ey'))h.Authorization='Bearer '+CFG.key;return h;}
 async function pull(u){const r=await fetch(BASE+'?name=eq.'+encodeURIComponent(u)+'&select=data',{headers:hd()});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.length?j[0].data:null;}
