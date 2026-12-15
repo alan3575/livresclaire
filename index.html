@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tour du monde en livres</title>
-<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Couvertures des livres notés. Plusieurs livres possibles par pays et un top 5 de ses livres préférés visible des autres lecteurs. Un fil d’actualité montre ce que les autres lecteurs ont récemment lu (partage optionnel). Aussi appelé reading challenge, défi lecture mondial.">
+<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son pseudo. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Couvertures des livres notés. Plusieurs livres possibles par pays et un top 5 de ses livres préférés visible des autres lecteurs. Un fil d’actualité montre ce que les autres lecteurs ont récemment lu (partage optionnel). Aussi appelé reading challenge, défi lecture mondial.">
 <style>
 :root{
   --bg:#f7f4ec;
@@ -177,6 +177,13 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 .country-group>summary .group-progress i{display:block;height:100%;background:var(--ok)}
 .country-group>.grid{padding:0 12px 12px}
 @media(max-width:560px){.country-group>summary{padding:12px}.country-group>summary .group-progress{width:42px}}
+/* Partage mis en évidence dès l'arrivée sur le site */
+.share-panel{display:flex;gap:18px;align-items:center;justify-content:space-between;margin:14px 0 18px;padding:15px 17px;border:1px solid #b9b19d;border-left:5px solid var(--accent);border-radius:5px;background:color-mix(in srgb,var(--card) 88%,#e9e1cc);font-family:system-ui,sans-serif}
+.share-panel h2{font:600 1.05rem Georgia,serif;margin:0 0 6px}.share-panel p{font-size:.84rem;line-height:1.45;margin:5px 0;color:var(--text)}
+.share-panel .share-benefits{color:var(--muted)}.share-panel .share-action{min-width:190px;max-width:230px;padding:10px 12px;border:1px solid var(--border);border-radius:4px;background:var(--paper)}
+.share-panel .share-action label{display:flex;align-items:center;gap:8px;font-weight:650;font-size:.9rem;cursor:pointer}.share-panel .share-action input{width:18px;height:18px;accent-color:var(--accent)}
+.share-panel .share-status{display:block;margin-top:6px;font-size:.75rem;color:var(--muted);line-height:1.35}
+@media(max-width:650px){.share-panel{align-items:stretch;flex-direction:column;gap:10px}.share-panel .share-action{max-width:none;min-width:0}}
 </style>
 </head>
 <body>
@@ -186,6 +193,14 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <div class="bar"><i id="pb"></i></div>
 <div class="stats" id="st"></div>
 <div class="who"><span id="wn"></span><button id="sy"></button><button id="cvst" title="Relancer la recherche des couvertures"></button><button id="lo">Changer de personne</button></div>
+<section class="share-panel" id="share-panel" aria-label="Partage des lectures">
+ <div><h2>🤝 Partager mes lectures avec le groupe</h2>
+  <p>En partageant tes lectures, tu aides à faire avancer la carte et le défi collectifs. Tu peux aussi découvrir ce que les autres lisent et comparer vos parcours.</p>
+  <p class="share-benefits"><b>À quoi sert le partage ?</b> Il alimente la carte collective, les découvertes de pays et les points du défi, le fil d’actualité ainsi que les classements et les Top 5.</p>
+  <p class="share-benefits"><b>Quelles données sont visibles ?</b> Ton pseudo, les pays et statuts de lecture, les titres, auteurs, dates, notes, impressions et ton Top 5. Ces informations sont accessibles aux autres participants lorsque le partage est activé. Tu peux le désactiver à tout moment ; tes lectures restent enregistrées dans ton espace personnel, mais ne sont plus affichées dans les vues collectives.</p>
+ </div>
+ <div class="share-action"><label><input type="checkbox" id="home-share"> Activer le partage</label><span class="share-status" id="share-status" aria-live="polite"></span></div>
+</section>
 <nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-challenge" role="tab" aria-selected="false">🌍 Défi collectif</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-top" role="tab" aria-selected="false">🏆 Top 5</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
 <section id="v-list">
 <h2>Ma carte personnelle</h2>
@@ -207,7 +222,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 </main>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs></svg>
-<div id="lg"><div class="modal"><h3>📚 Tour du monde en livres</h3><p class="hint">Qui lit ? Entrez votre prénom pour retrouver vos lectures, sur n’importe quel appareil.</p><label>Prénom</label><input id="lg_n" autocomplete="off" autocapitalize="none"><div class="row"><button class="pri" id="lg_ok">Continuer</button></div><p class="hint" id="lg_m"></p></div></div>
+<div id="lg"><div class="modal"><h3>📚 Tour du monde en livres</h3><p class="hint">Qui lit ? Entrez votre pseudo pour retrouver vos lectures, sur n’importe quel appareil.</p><label>Pseudo</label><input id="lg_n" autocomplete="off" autocapitalize="none"><div class="row"><button class="pri" id="lg_ok">Continuer</button></div><p class="hint" id="lg_m"></p></div></div>
 <div id="ov"><div class="modal" id="md"></div></div>
 <script src="config.js"></script>
 <script>
@@ -423,20 +438,32 @@ function save(){
  setSy('⏳ Enregistrement…');clearTimeout(timer);
  timer=setTimeout(async()=>{try{await push();setSy('☁️ Synchronisé');}catch(e){setSy('⚠️ Non synchronisé (réessayer)');}},600);
 }
-function showApp(){$('lg').style.display='none';$('app').style.display='';$('wn').textContent='👤 '+USER;fillCont();render();}
+function updateSharePanel(){
+ const box=$('home-share'),status=$('share-status');if(!box||!status)return;
+ box.checked=!!S.pub;box.disabled=!ON;
+ status.textContent=!ON?'Partage indisponible : la synchronisation en ligne n’est pas configurée.':S.pub?'Partage activé · les données indiquées ci-dessus alimentent les espaces collectifs.':'Partage désactivé · tes lectures ne sont pas affichées dans les espaces collectifs.';
+ const fp=$('fp'),fp2=$('fp2');if(fp)fp.checked=!!S.pub;if(fp2)fp2.checked=!!S.pub;
+}
+function setShare(value){S.pub=!!value;save();updateSharePanel();}
+function showApp(){$('lg').style.display='none';$('app').style.display='';$('wn').textContent='👤 '+USER;fillCont();render();updateSharePanel();}
+function normalizeRatings(data){
+ if(!data||data.ratingScale===10)return data;
+ const scaleBook=b=>{if(!b||typeof b!=='object')return;const r=Number(b.r);if(Number.isFinite(r)&&r>0&&r<=5)b.r=String(Math.round(r*2));(b.x||[]).forEach(scaleBook);};
+ Object.values(data.books||{}).forEach(scaleBook);data.ratingScale=10;return data;
+}
 async function login(raw){
  const u=slug(raw);if(!u)return;USER=u;ready=false;
  let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY+':'+u));}catch(e){}
- S=loc&&loc.books?{books:loc.books,custom:loc.custom||[],pub:!!loc.pub,top:loc.top||[]}:{books:{},custom:[]};
+ S=loc&&loc.books?normalizeRatings({books:loc.books,custom:loc.custom||[],pub:!!loc.pub,top:loc.top||[],ratingScale:loc.ratingScale}):{books:{},custom:[],ratingScale:10};
  try{localStorage.setItem(KEY+'-user',u);}catch(e){}
  showApp();
  if(!ON){setSy('📱 Sur cet appareil seulement');return;}
  setSy('⏳ Chargement…');
  try{
-  const r=await pull(u);
-  if(r&&r.books){S={books:r.books,custom:r.custom||[],pub:!!r.pub,top:r.top||[]};fillCont();render();}
+  const r=await pull(u),migrate=!!(r&&r.books&&r.ratingScale!==10);
+  if(r&&r.books){S=normalizeRatings({books:r.books,custom:r.custom||[],pub:!!r.pub,top:r.top||[],ratingScale:r.ratingScale});fillCont();render();}
   ready=true;
-  if(!r&&(Object.keys(S.books).length||S.custom.length))save();else setSy('☁️ Synchronisé');
+  if(migrate||(!r&&(Object.keys(S.books).length||S.custom.length)))save();else setSy('☁️ Synchronisé');
  }catch(e){setSy('⚠️ Connexion impossible : '+(e.message==='Failed to fetch'?'projet injoignable':e.message)+' (réessayer)');}
 }
 const $=id=>document.getElementById(id);
@@ -464,7 +491,7 @@ function render(){
   }).join('')+'</div></details>';
  });
  $('list').innerHTML=h||'<p class="empty">Aucun pays ne correspond.</p>';
- paintMap();extra();coverSweep();cvStatus();
+ paintMap();extra();coverSweep();cvStatus();updateSharePanel();
 }
 function paintMap(){document.querySelectorAll('#map path').forEach(p=>{const n=ISO[p.dataset.i];p.setAttribute('class',n?st(n):'x');});}
 function open(html){$('md').innerHTML=html;$('ov').classList.add('on');}
@@ -480,7 +507,7 @@ function edit(n){
  <div id="e_results"></div>
  <label>Année de parution</label><input id="e_year" value="${esc(b.year||'')}" placeholder="Ex. 1987">
  <label>Résumé / quatrième de couverture</label><textarea id="e_desc" rows="4" placeholder="Résumé de l’ouvrage, si disponible…">${esc(b.desc||'')}</textarea>
- <label>Note</label><select id="e_r"><option value="">—</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${+b.r===i?' selected':''}>${'★'.repeat(i)}</option>`).join('')}</select>
+ <label>Note</label><select id="e_r"><option value="">—</option>${Array.from({length:10},(_,k)=>k+1).map(i=>`<option value="${i}"${+b.r===i?' selected':''}>${i}/10</option>`).join('')}</select>
  <label>Lu le (date du tampon)</label><input type="date" id="e_dt" value="${esc(b.d)}">
   <label>Ce que j’ai appris sur le pays, son histoire…</label><textarea id="e_n" rows="5">${esc(b.n)}</textarea>
  <label>Autres livres de ce pays</label><div id="e_xs">${(b.x||[]).map(xform).join('')}</div><button type="button" id="e_ax">+ Ajouter un autre livre de ce pays</button>
@@ -515,7 +542,7 @@ function backup(){
  <textarea id="b_t" rows="9">${esc(JSON.stringify(S))}</textarea><p class="hint" id="b_m"></p>
  <div class="row"><button id="b_x">Fermer</button><button class="pri" id="b_i">Restaurer ce texte</button></div>`);
  $('b_x').onclick=close;
- $('b_i').onclick=()=>{try{const p=JSON.parse($('b_t').value);if(!p||typeof p.books!=='object')throw 0;S={books:p.books,custom:p.custom||[],pub:!!p.pub,top:p.top||[]};save();fillCont();close();render();}catch(e){$('b_m').textContent='Texte invalide : rien n’a été modifié.';}};
+ $('b_i').onclick=()=>{try{const p=JSON.parse($('b_t').value);if(!p||typeof p.books!=='object')throw 0;S=normalizeRatings({books:p.books,custom:p.custom||[],pub:!!p.pub,top:p.top||[],ratingScale:p.ratingScale});save();fillCont();close();render();}catch(e){$('b_m').textContent='Texte invalide : rien n’a été modifié.';}};
 }
 function addCountry(){
  open(`<h3>Ajouter un pays</h3><p class="hint">Pour un territoire ou un pays absent de la liste.</p><label>Nom</label><input id="a_n">
@@ -529,7 +556,7 @@ $('q').oninput=render;$('fs').onchange=render;fc.onchange=render;
 $('add').onclick=addCountry;
 $('map').innerHTML=`<svg viewBox="${MAP.viewBox}" role="img" aria-label="Carte du monde">`+MAP.locations.map(l=>`<path data-i="${l.id}" d="${l.path}"><title>${esc(ISO[l.id]||l.name)}</title></path>`).join('')+'</svg>';
 $('map').onclick=e=>{const p=e.target.closest('path');if(p&&ISO[p.dataset.i])edit(ISO[p.dataset.i]);};
-$('lg_ok').onclick=()=>{const v=$('lg_n').value;if(!slug(v)){$('lg_m').textContent='Entrez un prénom.';return;}login(v);};
+$('lg_ok').onclick=()=>{const v=$('lg_n').value;if(!slug(v)){$('lg_m').textContent='Entrez un pseudo.';return;}login(v);};
 $('lg_n').onkeydown=e=>{if(e.key==='Enter')$('lg_ok').click();};
 $('lo').onclick=()=>{try{localStorage.removeItem(KEY+'-user');}catch(e){}USER='';ready=false;S={books:{},custom:[]};$('app').style.display='none';$('lg').style.display='flex';$('lg_n').value='';};
 $('sy').onclick=()=>{if(ON&&!ready&&USER)login(USER);};
@@ -554,7 +581,7 @@ function renderDash(){
  const K=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
  let h='<h2>Statistiques de lecture</h2><div class="kpis">'+
   K(D.length,`pays lus · ${tot?Math.round(D.length/tot*100):0} % du monde`,'ok')+K(W.length,'en cours','wip')+K(tot-D.length-W.length,'à lire')+
-  K(avg?avg.toFixed(1).replace('.',',')+' ★':'—',`note moyenne · ${R.length} noté${R.length>1?'s':''}`)+
+  K(avg?avg.toFixed(1).replace('.',',')+'/10':'—',`note moyenne · ${R.length} noté${R.length>1?'s':''}`)+
   K(dated.filter(e=>e.b.d.startsWith(yr)).length,`livres terminés en ${yr}`)+
   K(BK.filter(e=>e.s==='done').length,'livres lus')+
   K(new Set(BK.map(e=>norm((e.b.a||'').trim())).filter(Boolean)).size,'auteur·rices')+
@@ -563,10 +590,10 @@ function renderDash(){
  if(last)h+=`<p class="hint">Dernier livre terminé : <b>${esc(last.n)}</b>, le ${fdate(last.b.d)}${last.b.t?' — <i>'+esc(last.b.t)+'</i>':''}.</p>`;
  h+='<h2>Progression par continent</h2>'+gs.map(([c,l])=>{const d=l.filter(n=>st(n)==='done').length,w=l.filter(n=>st(n)==='wip').length,p=x=>l.length?x/l.length*100:0;
   return `<button class="crow" data-c="${esc(c)}"><span>${esc(c)}</span><span class="tr"><i class="d" style="width:${p(d)}%"></i><i class="w" style="width:${p(w)}%"></i></span><em>${d}/${l.length} · ${Math.round(p(d))} %</em></button>`;}).join('');
- const chip=e=>`<button class="chip ${e.s}" data-n="${esc(e.n)}">${esc(e.n)}${rt(e)?` <u>${'★'.repeat(rt(e))}</u>`:''}</button>`;
+ const chip=e=>`<button class="chip ${e.s}" data-n="${esc(e.n)}">${esc(e.n)}${rt(e)?` <u>${rt(e)}/10</u>`:''}</button>`;
  h+=`<h2>Pays explorés <small>${D.length+W.length}</small></h2>`+(D.length+W.length?(D.length?`<p class="hint">Lus (${D.length})</p><div class="chips">${D.map(chip).join('')}</div>`:'')+(W.length?`<p class="hint">En cours (${W.length})</p><div class="chips">${W.map(chip).join('')}</div>`:''):'<p class="empty">Aucun pays pour l’instant : ouvrez un pays et passez-le « En cours ».</p>');
  const top=R.slice().sort((a,b)=>rt(b)-rt(a)||a.n.localeCompare(b.n,'fr')).slice(0,5),unr=BK.filter(e=>e.s==='done'&&!rt(e)).length;
- h+='<h2>Notes</h2>'+(R.length?'<div class="two"><div>'+[5,4,3,2,1].map(i=>{const c=R.filter(e=>rt(e)===i).length;return `<div class="crow hr"><span class="st">${'★'.repeat(i)}</span><span class="tr"><i class="s" style="width:${c/R.length*100}%"></i></span><em>${c}</em></div>`;}).join('')+(unr?`<p class="hint">${unr} livre${unr>1?'s':''} lu${unr>1?'s':''} sans note.</p>`:'')+'</div><div>'+top.map(e=>`<button class="trow" data-n="${esc(e.n)}">${cvOK(e.b)?`<img class="cvt" src="${esc(e.b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}<div><b>${esc(e.n)}</b> <u>${'★'.repeat(rt(e))}</u><span>${e.b.t?esc(e.b.t):'titre non renseigné'}${e.b.a?' — '+esc(e.b.a):''}</span></div></button>`).join('')+'</div></div>':'<p class="empty">Aucune note pour l’instant.</p>');
+ h+='<h2>Notes</h2>'+(R.length?'<div class="two"><div>'+Array.from({length:10},(_,k)=>10-k).map(i=>{const c=R.filter(e=>rt(e)===i).length;return `<div class="crow hr"><span class="st">${i}/10</span><span class="tr"><i class="s" style="width:${c/R.length*100}%"></i></span><em>${c}</em></div>`;}).join('')+(unr?`<p class="hint">${unr} livre${unr>1?'s':''} lu${unr>1?'s':''} sans note.</p>`:'')+'</div><div>'+top.map(e=>`<button class="trow" data-n="${esc(e.n)}">${cvOK(e.b)?`<img class="cvt" src="${esc(e.b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}<div><b>${esc(e.n)}</b> <u>${rt(e)}/10</u><span>${e.b.t?esc(e.b.t):'titre non renseigné'}${e.b.a?' — '+esc(e.b.a):''}</span></div></button>`).join('')+'</div></div>':'<p class="empty">Aucune note pour l’instant.</p>');
  $('v-dash').innerHTML=h;
 }
 function stamp(e,i,fresh){
@@ -575,7 +602,7 @@ function stamp(e,i,fresh){
  fs=Math.max(4.2,Math.min(7.6,138/(up.length*.86))).toFixed(1),
  bot=(b.d?fdate(b.d,{day:'2-digit',month:'short',year:'numeric'}):c).toUpperCase(),
  T=(x,y,s,w,x2)=>`<text x="60" y="${y}" font-size="${s}" font-weight="${w}" ${x2||''}>${x}</text>`;
- return `<svg viewBox="0 0 120 120" class="${fresh?'new':''}" style="--r:${(h%19)-9}deg" aria-hidden="true"><g filter="url(#ink)" fill="${col}" stroke="${col}" font-family="Arial,Helvetica,sans-serif"><circle cx="60" cy="60" r="57" fill="none" stroke-width="2.6"/><circle cx="60" cy="60" r="47" fill="none" stroke-width="1.1"/><path id="pt${i}" d="M11 60A49 49 0 0 1 109 60" fill="none" stroke="none"/><path id="pb${i}" d="M6.5 60A53.5 53.5 0 0 0 113.5 60" fill="none" stroke="none"/><text font-size="${fs}" font-weight="700" letter-spacing=".8" text-anchor="middle" stroke="none"><textPath href="#pt${i}" startOffset="50%">${esc(up)}</textPath></text><text font-size="7" font-weight="700" letter-spacing="1.2" text-anchor="middle" stroke="none"><textPath href="#pb${i}" startOffset="50%">${esc(bot)}</textPath></text><g stroke="none" text-anchor="middle">${T('VISA',33,5.5,700,'letter-spacing="2"')}${r?T('★'.repeat(r),44,8,400):''}${T(code,69,code.length>2?20:30,800,'letter-spacing="1"')}${bt?T(esc(trunc(bt,24)),83,6.2,400,'font-style="italic"'):''}</g><path d="M34 74H86" stroke-width=".8"/></g></svg>`;
+ return `<svg viewBox="0 0 120 120" class="${fresh?'new':''}" style="--r:${(h%19)-9}deg" aria-hidden="true"><g filter="url(#ink)" fill="${col}" stroke="${col}" font-family="Arial,Helvetica,sans-serif"><circle cx="60" cy="60" r="57" fill="none" stroke-width="2.6"/><circle cx="60" cy="60" r="47" fill="none" stroke-width="1.1"/><path id="pt${i}" d="M11 60A49 49 0 0 1 109 60" fill="none" stroke="none"/><path id="pb${i}" d="M6.5 60A53.5 53.5 0 0 0 113.5 60" fill="none" stroke="none"/><text font-size="${fs}" font-weight="700" letter-spacing=".8" text-anchor="middle" stroke="none"><textPath href="#pt${i}" startOffset="50%">${esc(up)}</textPath></text><text font-size="7" font-weight="700" letter-spacing="1.2" text-anchor="middle" stroke="none"><textPath href="#pb${i}" startOffset="50%">${esc(bot)}</textPath></text><g stroke="none" text-anchor="middle">${T('VISA',33,5.5,700,'letter-spacing="2"')}${r?T(r+'/10',44,8,400):''}${T(code,69,code.length>2?20:30,800,'letter-spacing="1"')}${bt?T(esc(trunc(bt,24)),83,6.2,400,'font-style="italic"'):''}</g><path d="M34 74H86" stroke-width=".8"/></g></svg>`;
 }
 function renderPass(){
  const E=entries(),tot=E.length,done=E.filter(e=>e.s==='done').length,L=LV.filter(l=>l[0]<=tot),gs=groups();
@@ -595,15 +622,16 @@ function renderPass(){
 }
 function toast(n){const t=$('toast');t.innerHTML=`🛂 Nouveau tampon : <b>${esc(n)}</b> <button id="to_go">Voir mon passeport</button>`;t.classList.add('on');$('to_go').onclick=()=>{t.classList.remove('on');setView('pass');window.scrollTo(0,0);};clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),6000);}
 $('t-list').onclick=()=>setView('list');$('t-dash').onclick=()=>setView('dash');$('t-pass').onclick=()=>setView('pass');
+$('home-share').onchange=e=>setShare(e.target.checked);
 $('v-dash').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');if(c){fc.value=c.dataset.c;setView('list');render();window.scrollTo(0,0);}else if(n)edit(n.dataset.n);};
 $('v-pass').onclick=e=>{const n=e.target.closest('[data-n]');if(n)edit(n.dataset.n);};
 $('v-pass').onchange=e=>{if(e.target.id==='pc')PV.c=e.target.value;else if(e.target.id==='po')PV.only=e.target.checked;else return;renderPass();};
 let FEED=null,FERR='',FLOAD=false,FPEOPLE=[],FROWS=[];
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;if(m<1)return'à l’instant';if(m<60)return`il y a ${Math.round(m)} min`;if(m<1440)return`il y a ${Math.round(m/60)} h`;if(m<10080)return`il y a ${Math.round(m/1440)} j`;return fdate(ts.slice(0,10));};
 const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0;
- return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${'★'.repeat(r)}</u>`:''}${e.ts?' · '+ago(e.ts):''}</span></div>${cvOK(e.b)?`<img class="cvt" style="margin-left:auto" src="${esc(e.b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}</div>`;};
+ return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${r}/10</u>`:''}${e.ts?' · '+ago(e.ts):''}</span></div>${cvOK(e.b)?`<img class="cvt" style="margin-left:auto" src="${esc(e.b.c)}" alt="" loading="lazy" onerror="window.CVBAD=1;this.remove()">`:''}</div>`;};
 function renderFeed(){
- let h=`<h2>Fil d’actualité</h2><label class="chk"><input type="checkbox" id="fp"${S.pub?' checked':''}> Partager mes lectures avec le groupe (nécessaire pour la carte collective et les classements)</label><p class="hint">Désactivé par défaut. En activant le partage, les titres, auteurs, dates et impressions associés à vos lectures terminées deviennent visibles par le groupe.</p>`;
+ let h=`<h2>Fil d’actualité</h2><p class="hint">Le partage se règle depuis le panneau « Partager mes lectures avec le groupe », en haut de la première page. Il est nécessaire pour alimenter la carte collective, le défi et les classements.</p>`;
  if(!ON)h+='<p class="empty">Le fil nécessite la synchronisation en ligne (config.js).</p>';
  else{h+='<div class="tools"><button id="fr">↻ Actualiser</button></div>'+((FEED&&!FLOAD&&!FERR)?`<p class="hint">${FPEOPLE.length?'Partagent leur activité : '+FPEOPLE.map(x=>x===USER?'vous':esc(nice(x))).join(', ')+'.':'Personne ne partage encore : chaque lecteur doit cocher la case de son côté.'}</p>`:'');
   if(FLOAD)h+='<p class="empty">Chargement…</p>';else if(FERR)h+=`<p class="empty">${esc(FERR)}</p>`;
@@ -678,27 +706,27 @@ function renderChallenge(){
  el.innerHTML=h;
 }
 
-$('v-feed').onchange=e=>{if(e.target.id==='fp'){S.pub=e.target.checked;save();}};
+$('v-feed').onchange=e=>{if(e.target.id==='fp')setShare(e.target.checked);};
 $('v-feed').onclick=e=>{if(e.target.id==='fr')loadFeed();};
 const MED=['🥇','🥈','🥉','4','5'],normTop=()=>Array.from({length:5},(_,k)=>(S.top||[])[k]||null);
 const bk=()=>entries().flatMap(e=>[e].concat((e.b.x||[]).map(x=>({n:e.n,c:e.c,b:x,s:x.s||'done'}))));
 const libBooks=()=>bk().filter(e=>(e.b.t||'').trim()&&e.s!=='todo').map(e=>({n:e.n,t:e.b.t.trim(),a:(e.b.a||'').trim(),r:rt(e)}));
-const xform=x=>`<div class="xb" data-u="${esc(x.u||'')}" data-c="${esc(x.c||'')}" data-k="${esc((x.t||'')+'|'+(x.a||''))}"><div class="xr"><b>Autre livre</b><button type="button" class="xd">Supprimer</button></div><label>Titre</label><input class="x_t" value="${esc(x.t)}"><label>Auteur·rice</label><input class="x_a" value="${esc(x.a)}"><label>Statut</label><select class="x_s"><option value="done"${x.s!=='wip'?' selected':''}>Lu</option><option value="wip"${x.s==='wip'?' selected':''}>En cours</option></select><label>Note</label><select class="x_r"><option value="">—</option>${[1,2,3,4,5].map(i=>`<option value="${i}"${+x.r===i?' selected':''}>${'★'.repeat(i)}</option>`).join('')}</select><label>Lu le</label><input type="date" class="x_d" value="${esc(x.d)}"><label>Impressions</label><textarea class="x_n" rows="3">${esc(x.n)}</textarea></div>`;
+const xform=x=>`<div class="xb" data-u="${esc(x.u||'')}" data-c="${esc(x.c||'')}" data-k="${esc((x.t||'')+'|'+(x.a||''))}"><div class="xr"><b>Autre livre</b><button type="button" class="xd">Supprimer</button></div><label>Titre</label><input class="x_t" value="${esc(x.t)}"><label>Auteur·rice</label><input class="x_a" value="${esc(x.a)}"><label>Statut</label><select class="x_s"><option value="done"${x.s!=='wip'?' selected':''}>Lu</option><option value="wip"${x.s==='wip'?' selected':''}>En cours</option></select><label>Note</label><select class="x_r"><option value="">—</option>${Array.from({length:10},(_,k)=>k+1).map(i=>`<option value="${i}"${+x.r===i?' selected':''}>${i}/10</option>`).join('')}</select><label>Lu le</label><input type="date" class="x_d" value="${esc(x.d)}"><label>Impressions</label><textarea class="x_n" rows="3">${esc(x.n)}</textarea></div>`;
 function collectX(){return [...document.querySelectorAll('#e_xs .xb')].map(el=>{const q=c=>el.querySelector(c).value,o={s:q('.x_s'),t:q('.x_t').trim(),a:q('.x_a').trim(),r:q('.x_r'),n:q('.x_n')};
  if(o.s==='done'){const d=q('.x_d')||(el.dataset.u?'':today());if(d)o.d=d;}
  o.u=el.dataset.u||new Date().toISOString();if(el.dataset.c&&el.dataset.k===o.t+'|'+o.a)o.c=el.dataset.c;return o;}).filter(o=>o.t||o.a||o.n);}
 function renderTop(){
  const L=libBooks(),T=normTop();
- let h=`<h2>Mon top 5</h2><p class="hint">Mes cinq livres préférés du tour du monde, du meilleur au cinquième.</p><label class="chk"><input type="checkbox" id="fp2"${S.pub?' checked':''}> Visible par les autres lecteurs (même case de partage que le fil)</label>`;
+ let h=`<h2>Mon top 5</h2><p class="hint">Mes cinq livres préférés du tour du monde, du meilleur au cinquième. Pour le rendre visible aux autres lecteurs, active le partage depuis le panneau en haut de la première page.</p>`;
  if(!L.length)h+='<p class="empty">Renseignez d’abord le titre de quelques livres pour pouvoir les classer.</p>';
- else h+='<div style="margin-top:14px">'+T.map((z,i)=>{const hit=z&&L.some(b=>b.n===z.n&&b.t===z.t);return `<div class="tp"><i>${MED[i]}</i>${z&&cvFor(S.books,z)?`<img class="cvt" src="${esc(cvFor(S.books,z))}" alt="" onerror="window.CVBAD=1;this.remove()">`:''}<select data-i="${i}"><option value="">— Choisir un livre —</option>${z&&!hit?`<option value="s" selected>${esc(z.t)} — ${esc(z.a||'?')} (${esc(z.n)})</option>`:''}${L.map((b,j)=>`<option value="${j}"${z&&z.n===b.n&&z.t===b.t?' selected':''}>${esc(b.t)} — ${esc(b.a||'?')} (${esc(b.n)})${b.r?' '+'★'.repeat(b.r):''}</option>`).join('')}</select><button data-mv="${i}" data-d="-1" aria-label="Monter">↑</button><button data-mv="${i}" data-d="1" aria-label="Descendre">↓</button></div>`;}).join('')+'</div>';
+ else h+='<div style="margin-top:14px">'+T.map((z,i)=>{const hit=z&&L.some(b=>b.n===z.n&&b.t===z.t);return `<div class="tp"><i>${MED[i]}</i>${z&&cvFor(S.books,z)?`<img class="cvt" src="${esc(cvFor(S.books,z))}" alt="" onerror="window.CVBAD=1;this.remove()">`:''}<select data-i="${i}"><option value="">— Choisir un livre —</option>${z&&!hit?`<option value="s" selected>${esc(z.t)} — ${esc(z.a||'?')} (${esc(z.n)})</option>`:''}${L.map((b,j)=>`<option value="${j}"${z&&z.n===b.n&&z.t===b.t?' selected':''}>${esc(b.t)} — ${esc(b.a||'?')} (${esc(b.n)})${b.r?' · '+b.r+'/10':''}</option>`).join('')}</select><button data-mv="${i}" data-d="-1" aria-label="Monter">↑</button><button data-mv="${i}" data-d="1" aria-label="Descendre">↓</button></div>`;}).join('')+'</div>';
  h+='<h2>Les classements des autres</h2>';
  const oth=FROWS.filter(x=>x.name!==USER&&x.data&&(x.data.top||[]).some(Boolean));
  h+=!ON?'<p class="empty">Nécessite la synchronisation en ligne (config.js).</p>':FLOAD?'<p class="empty">Chargement…</p>':FERR?`<p class="empty">${esc(FERR)}</p>`:oth.length?oth.map(x=>`<div class="topc"><b>${esc(nice(x.name))}</b><ul>${x.data.top.map((b,i)=>b?`<li>${MED[i]} ${cvFor(x.data.books,b)?`<img class="cvt" src="${esc(cvFor(x.data.books,b))}" alt="" onerror="window.CVBAD=1;this.remove()">`:''}<span><em>${esc(b.t)}</em> — ${esc(b.a||'')} <span class="hint">(${esc(b.n)})</span></span></li>`:'').join('')}</ul></div>`).join(''):'<p class="empty">Aucun classement partagé pour l’instant (chaque lecteur doit activer le partage).</p>';
  $('v-top').innerHTML=h;
 }
 $('t-top').onclick=()=>setView('top');
-$('v-top').onchange=e=>{const t=e.target;if(t.id==='fp2'){S.pub=t.checked;save();return;}if(t.dataset.i===undefined||t.value==='s')return;
+$('v-top').onchange=e=>{const t=e.target;if(t.id==='fp2'){setShare(t.checked);return;}if(t.dataset.i===undefined||t.value==='s')return;
  const i=+t.dataset.i,b=libBooks()[+t.value];S.top=normTop();
  if(!b)S.top[i]=null;else{S.top=S.top.map(z=>z&&z.n===b.n&&z.t===b.t?null:z);S.top[i]={n:b.n,t:b.t,a:b.a};}
  save();renderTop();};
