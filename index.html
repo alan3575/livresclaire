@@ -6,13 +6,42 @@
 <title>Tour du monde en livres</title>
 <meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Aussi appelé reading challenge, défi lecture mondial.">
 <style>
-:root{--bg:#f4efe4;--card:#faf6ec;--text:#231f1a;--muted:#6b6358;--accent:#2f4a6b;--border:#ddd3c1;--wip:#7f9bc0;--ok:#2f4a6b;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a17;--card:#24211d;--text:#efe9dd;--muted:#a69d90;--accent:#9db8db;--border:#38342d;--wip:#5f7ca3;--ok:#9db8db;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1c1a17;--card:#24211d;--text:#efe9dd;--muted:#a69d90;--accent:#9db8db;--border:#38342d;--wip:#5f7ca3;--ok:#9db8db;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{
+  --bg:#f7f4ec;
+  --card:#fbf9f3;
+  --text:#302d27;
+  --muted:#817b70;
+  --accent:#526b55;
+  --border:#ded9cc;
+  --todo:#aaa69c;
+  --wip:#6488b5;
+  --ok:#66866a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.45}
+body{
+  position:relative;
+  isolation:isolate;
+  margin:0;
+  background-color:var(--bg);
+  color:var(--text);
+  font-family:Georgia,"Times New Roman",serif;
+  line-height:1.45
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.22;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+  background-size:180px 180px
+}
 main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
 h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.9rem;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-family:system-ui,sans-serif;font-size:.95rem}
@@ -23,20 +52,21 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;font-family:system-ui,sans-serif}
 input,select,textarea,button{font:inherit;font-family:system-ui,sans-serif;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:3px;padding:8px 10px}
 button{cursor:pointer}
-button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .tools input[type=search]{flex:1;min-width:150px}
 h2{font-size:1.15rem;margin:26px 0 10px;border-bottom:1px solid var(--border);padding-bottom:4px}
 h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;font-size:.8rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.card{text-align:left;padding:10px;border-top:3px solid var(--border);min-height:62px;display:flex;flex-direction:column;gap:2px}
+.card{text-align:left;padding:10px;border-top:3px solid var(--todo);min-height:62px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(55,45,30,.035)}
 .card b{font-weight:600;font-size:.92rem}
 .card span{font-size:.78rem;color:var(--muted);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card.wip{border-top-color:var(--wip)}
-.card.done{border-top-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.card.todo{border-top-color:var(--todo)}
+.card.wip{border-top-color:var(--wip);background:color-mix(in srgb,var(--wip) 5%,var(--card))}
+.card.done{border-top-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
 .empty{color:var(--muted);font-family:system-ui,sans-serif}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#ov{position:fixed;inset:0;background:rgba(38,34,27,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 #ov.on{display:flex}
-.modal{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:18px;width:100%;max-width:460px;max-height:90%;overflow:auto;font-family:system-ui,sans-serif}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px;width:100%;max-width:460px;max-height:90%;overflow:auto;font-family:system-ui,sans-serif;box-shadow:0 12px 40px rgba(45,38,27,.14)}
 .modal h3{margin:0 0 10px;font-family:Georgia,serif;font-size:1.3rem}
 .modal label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 3px}
 .modal input,.modal select,.modal textarea{width:100%}
@@ -44,20 +74,20 @@ h2 small{font-family:system-ui,sans-serif;color:var(--muted);font-weight:400;fon
 .hint{font-size:.8rem;color:var(--muted)}
 #map svg{width:100%;height:auto;display:block}
 #map path{stroke:var(--bg);stroke-width:.6;cursor:pointer}
-#map path.todo{fill:color-mix(in srgb,var(--muted) 35%,var(--bg))}
-#map path.wip{fill:var(--wip)}#map path.done{fill:var(--ok)}
+#map path.todo{fill:var(--todo)}
+#map path.wip{fill:var(--wip)}
+#map path.done{fill:var(--ok)}
 #map path.x{fill:var(--border);cursor:default}
 #map path:hover{opacity:.7}
-.legend{display:flex;gap:14px;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);margin:6px 0 16px}
+.legend{display:flex;gap:14px;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);margin:6px 0 16px;flex-wrap:wrap}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.legend i.todo{background:color-mix(in srgb,var(--muted) 35%,var(--bg))}.legend i.wip{background:var(--wip)}.legend i.done{background:var(--ok)}
+.legend i.todo{background:var(--todo)}
+.legend i.wip{background:var(--wip)}
+.legend i.done{background:var(--ok)}
 .modal .hint button{padding:2px 8px;margin-left:4px}
 #lg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);z-index:30}
 .who{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted);margin:0 0 12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .who button{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
-body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .25 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%2523n)'/%3E%3C/svg%3E")}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background-image:none}}
-:root[data-theme="dark"] body{background-image:none}
 </style>
 </head>
 <body>
