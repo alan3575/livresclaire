@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tour du monde en livres</title>
-<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Aussi appelé reading challenge, défi lecture mondial.">
+<meta name="claude:search" content="Suivi de lecture pour un défi : lire un livre d’un·e auteur·rice de chaque pays du monde, qui parle de son pays et de son histoire. On marque chaque pays comme à lire, en cours ou lu, avec titre, auteur, note et impressions. Se présente comme une grille de pays par continent avec une carte du monde qui se colore selon l’avancement, une barre de progression et une idée de livre par pays. Chaque personne retrouve ses lectures en entrant son prénom. Un tableau de bord (statistiques, progression par continent, pays explorés, notes) et un passeport littéraire à tampons à débloquer pour chaque pays lu. Un fil d’actualité montre ce que les autres lecteurs ont récemment lu (partage optionnel). Aussi appelé reading challenge, défi lecture mondial.">
 <style>
 :root{
   --bg:#f7f4ec;
@@ -134,6 +134,9 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{margin-left:8px;padding:3px 8px}
 @media(max-width:560px){.two{grid-template-columns:1fr}.crow{grid-template-columns:84px 1fr 88px}}
 @media(prefers-reduced-motion:reduce){.pstamp svg.new{animation:none}}
+.fi{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-family:system-ui,sans-serif;font-size:.9rem}
+.av{width:32px;height:32px;border-radius:50%;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;flex:none}
+.fi em{font-style:italic}
 </style>
 </head>
 <body>
@@ -143,7 +146,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 <div class="bar"><i id="pb"></i></div>
 <div class="stats" id="st"></div>
 <div class="who"><span id="wn"></span><button id="sy"></button><button id="lo">Changer de personne</button></div>
-<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button></nav>
+<nav class="tabs" role="tablist"><button class="tab" id="t-list" role="tab" aria-selected="true">🗺️ Carte et liste</button><button class="tab" id="t-dash" role="tab" aria-selected="false">📊 Tableau de bord</button><button class="tab" id="t-pass" role="tab" aria-selected="false">🛂 Passeport</button><button class="tab" id="t-feed" role="tab" aria-selected="false">📰 Fil</button></nav>
 <section id="v-list">
 <div id="map"></div>
 <div class="legend"><span><i class="todo"></i>À lire</span><span><i class="wip"></i>En cours</span><span><i class="done"></i>Lu</span></div>
@@ -158,6 +161,7 @@ u{text-decoration:none;color:#b88a2a;font-size:.75rem}
 </section>
 <section id="v-dash" hidden></section>
 <section id="v-pass" hidden></section>
+<section id="v-feed" hidden></section>
 </main>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs></svg>
@@ -381,14 +385,14 @@ function showApp(){$('lg').style.display='none';$('app').style.display='';$('wn'
 async function login(raw){
  const u=slug(raw);if(!u)return;USER=u;ready=false;
  let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY+':'+u));}catch(e){}
- S=loc&&loc.books?{books:loc.books,custom:loc.custom||[]}:{books:{},custom:[]};
+ S=loc&&loc.books?{books:loc.books,custom:loc.custom||[],pub:!!loc.pub}:{books:{},custom:[]};
  try{localStorage.setItem(KEY+'-user',u);}catch(e){}
  showApp();
  if(!ON){setSy('📱 Sur cet appareil seulement');return;}
  setSy('⏳ Chargement…');
  try{
   const r=await pull(u);
-  if(r&&r.books){S={books:r.books,custom:r.custom||[]};fillCont();render();}
+  if(r&&r.books){S={books:r.books,custom:r.custom||[],pub:!!r.pub};fillCont();render();}
   ready=true;
   if(!r&&(Object.keys(S.books).length||S.custom.length))save();else setSy('☁️ Synchronisé');
  }catch(e){setSy('⚠️ Connexion impossible (réessayer)');}
@@ -436,14 +440,14 @@ function edit(n){
  $('e_x').onclick=close;
  if($('e_u'))$('e_u').onclick=()=>{$('e_t').value=I.t;$('e_a').value=I.a;};
  $('e_d').onclick=()=>{delete S.books[n];save();close();render();};
- $('e_ok').onclick=()=>{const o=S.books[n]||{},ns=$('e_s').value,nb={s:ns,t:$('e_t').value.trim(),a:$('e_a').value.trim(),r:$('e_r').value,n:$('e_n').value},dt=$('e_dt').value||(o.s==='done'?'':today());if(ns==='done'&&dt)nb.d=dt;S.books[n]=nb;if(ns==='done'&&o.s!=='done')NEWSTAMP=n;save();close();render();if(NEWSTAMP===n)toast(n);};
+ $('e_ok').onclick=()=>{const o=S.books[n]||{},ns=$('e_s').value,nb={s:ns,t:$('e_t').value.trim(),a:$('e_a').value.trim(),r:$('e_r').value,n:$('e_n').value},dt=$('e_dt').value||(o.s==='done'?'':today());if(ns==='done'&&dt)nb.d=dt;nb.u=(o.s!==ns||!o.u)?new Date().toISOString():o.u;S.books[n]=nb;if(ns==='done'&&o.s!=='done')NEWSTAMP=n;save();close();render();if(NEWSTAMP===n)toast(n);};
 }
 function backup(){
  open(`<h3>Sauvegarde</h3><p class="hint">Vos données sont enregistrées dans ce navigateur. Copiez ce texte pour le garder en lieu sûr, ou collez une ancienne sauvegarde pour la restaurer.</p>
  <textarea id="b_t" rows="9">${esc(JSON.stringify(S))}</textarea><p class="hint" id="b_m"></p>
  <div class="row"><button id="b_x">Fermer</button><button class="pri" id="b_i">Restaurer ce texte</button></div>`);
  $('b_x').onclick=close;
- $('b_i').onclick=()=>{try{const p=JSON.parse($('b_t').value);if(!p||typeof p.books!=='object')throw 0;S={books:p.books,custom:p.custom||[]};save();fillCont();close();render();}catch(e){$('b_m').textContent='Texte invalide : rien n’a été modifié.';}};
+ $('b_i').onclick=()=>{try{const p=JSON.parse($('b_t').value);if(!p||typeof p.books!=='object')throw 0;S={books:p.books,custom:p.custom||[],pub:!!p.pub};save();fillCont();close();render();}catch(e){$('b_m').textContent='Texte invalide : rien n’a été modifié.';}};
 }
 function addCountry(){
  open(`<h3>Ajouter un pays</h3><p class="hint">Pour un territoire ou un pays absent de la liste.</p><label>Nom</label><input id="a_n">
@@ -472,8 +476,8 @@ const ICO={'Afrique':'🌍','Amériques':'🌎','Asie':'🌏','Europe':'🏰','O
 const LV=[[0,'Passeport vierge'],[1,'Première escale'],[5,'Lecteur·rice voyageur·se'],[10,'Globe-trotter'],[25,'Explorateur·rice'],[50,'Grand·e voyageur·se'],[100,'Ambassadeur·rice des lettres']];
 const entries=()=>groups().flatMap(([c,l])=>l.map(n=>({n,c,b:S.books[n]||{},s:st(n)})));
 const rt=e=>+e.b.r>0?+e.b.r:0;
-function setView(v){VIEW=v;['list','dash','pass'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
-function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();}
+function setView(v){VIEW=v;['list','dash','pass','feed'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v);});extra();}
+function extra(){if(VIEW==='dash')renderDash();else if(VIEW==='pass')renderPass();else if(VIEW==='feed'){renderFeed();if(ON&&!FEED&&!FLOAD)loadFeed();}}
 function renderDash(){
  const E=entries(),tot=E.length,D=E.filter(e=>e.s==='done'),W=E.filter(e=>e.s==='wip'),R=E.filter(rt),gs=groups(),cs=Object.keys(CONT);
  const avg=R.length?R.reduce((a,e)=>a+rt(e),0)/R.length:0,fr=x=>x.toLocaleString('fr-FR');
@@ -526,6 +530,30 @@ $('t-list').onclick=()=>setView('list');$('t-dash').onclick=()=>setView('dash');
 $('v-dash').onclick=e=>{const c=e.target.closest('[data-c]'),n=e.target.closest('[data-n]');if(c){fc.value=c.dataset.c;setView('list');render();window.scrollTo(0,0);}else if(n)edit(n.dataset.n);};
 $('v-pass').onclick=e=>{const n=e.target.closest('[data-n]');if(n)edit(n.dataset.n);};
 $('v-pass').onchange=e=>{if(e.target.id==='pc')PV.c=e.target.value;else if(e.target.id==='po')PV.only=e.target.checked;else return;renderPass();};
+let FEED=null,FERR='',FLOAD=false;
+const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;if(m<1)return'à l’instant';if(m<60)return`il y a ${Math.round(m)} min`;if(m<1440)return`il y a ${Math.round(m/60)} h`;if(m<10080)return`il y a ${Math.round(m/1440)} j`;return fdate(ts.slice(0,10));};
+const feedItem=e=>{const c=(groups().find(([,l])=>l.includes(e.n))||[])[0]||'',r=+e.b.r>0?+e.b.r:0;
+ return `<div class="fi"><i class="av" style="background:${INK[c]||'#66604f'}">${esc(nice(e.who)[0]||'?')}</i><div><b>${e.who===USER?'Vous':esc(nice(e.who))}</b> ${e.b.s==='done'?'a terminé':'a commencé'} ${e.b.t?`<em>${esc(e.b.t)}</em>${e.b.a?' de '+esc(e.b.a):''}`:'un livre'} <span class="hint">· ${esc(e.n)}${r?` · <u>${'★'.repeat(r)}</u>`:''} · ${ago(e.ts)}</span></div></div>`;};
+function renderFeed(){
+ let h=`<h2>Fil d’actualité</h2><label class="chk"><input type="checkbox" id="fp"${S.pub?' checked':''}> Partager mon activité (pays, titre, auteur, note, date) avec les autres lecteurs</label><p class="hint">Désactivé par défaut. Vos impressions restent privées.</p>`;
+ if(!ON)h+='<p class="empty">Le fil nécessite la synchronisation en ligne (config.js).</p>';
+ else{h+='<div class="tools"><button id="fr">↻ Actualiser</button></div>';
+  if(FLOAD)h+='<p class="empty">Chargement…</p>';else if(FERR)h+=`<p class="empty">${esc(FERR)}</p>`;
+  else if(FEED&&!FEED.length)h+='<p class="empty">Rien pour l’instant : le fil montre l’activité des personnes qui ont activé le partage.</p>';
+  else if(FEED)h+=FEED.map(feedItem).join('');}
+ $('v-feed').innerHTML=h;
+}
+async function loadFeed(){
+ if(!ON)return;FLOAD=true;FERR='';renderFeed();
+ try{const r=await fetch(BASE+'?select=name,data&data->>pub=eq.true&order=updated_at.desc&limit=60',{headers:hd()});if(!r.ok)throw 0;
+  const ev=[];(await r.json()).forEach(x=>{const bk=(x.data&&x.data.books)||{};for(const n in bk){const b=bk[n],ts=b.u||(b.d?b.d+'T12:00:00':'');if(ts&&(b.s==='done'||b.s==='wip'))ev.push({who:x.name,n,b,ts});}});
+  ev.sort((a,b)=>b.ts.localeCompare(a.ts));FEED=ev.slice(0,50);
+ }catch(e){FERR='Impossible de charger le fil (la table doit autoriser la lecture des autres lignes).';}
+ FLOAD=false;renderFeed();
+}
+$('t-feed').onclick=()=>setView('feed');
+$('v-feed').onchange=e=>{if(e.target.id==='fp'){S.pub=e.target.checked;save();}};
+$('v-feed').onclick=e=>{if(e.target.id==='fr')loadFeed();};
 let last='';try{last=localStorage.getItem(KEY+'-user')||'';}catch(e){}
 if(last)login(last);
 </script>
